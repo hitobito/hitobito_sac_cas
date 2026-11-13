@@ -355,6 +355,8 @@ en:
         similar_tours: Vergleichstouren
         program: Programm
         seo_text: SEO Text
+        survey_hero_survey_key: SurveyHero Survey ID
+        survey_hero_collector_key: SurveyHero Collector ID
       event/course:
         accommodation: Accommodation
         annual: Annually recurring
@@ -378,6 +380,9 @@ en:
         link_external_site: Link Externe Seite
         link_participants: Link participants
         link_survey: Link Survey
+        survey_auto_send: Umfrage automatisch versenden
+        survey_hero_survey_key: SurveyHero Survey ID
+        survey_hero_collector_key: SurveyHero Collector ID
         meals: Catering
         meals_options:
           breakfast: Breakfast
@@ -1842,6 +1847,10 @@ en:
       none: (keine)
 
   events:
+    courses:
+      survey_dispatcher:
+        link_creation_failed: Der Umfragelink konnte nicht erstellt werden
+
     actions_show_sac_cas:
       attach_key_data_sheets: Alle Eckdatenblätter erzeugen
       approval: Freigabe

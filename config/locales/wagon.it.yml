@@ -357,6 +357,8 @@ it:
         similar_tours: Gite a confronto
         program: Programma
         seo_text: Testo SEO
+        survey_hero_survey_key: SurveyHero Survey ID
+        survey_hero_collector_key: SurveyHero Collector ID
       event/course:
         accommodation: Alloggio
         annual: Annuale
@@ -380,6 +382,9 @@ it:
         link_external_site: Collegamento a pagina esterna
         link_participants: Link partecipanti
         link_survey: Link sondaggio
+        survey_auto_send: Umfrage automatisch versenden
+        survey_hero_survey_key: SurveyHero Survey ID
+        survey_hero_collector_key: SurveyHero Collector ID
         meals: Vitto
         meals_options:
           breakfast: Colazione
@@ -1915,6 +1920,10 @@ it:
       none: (nessuna)
 
   events:
+    courses:
+      survey_dispatcher:
+        link_creation_failed: Der Umfragelink konnte nicht erstellt werden
+
     actions_show_sac_cas:
       attach_key_data_sheets: Creare tutte le schede dei dati di riferimento
       approval: Rilascio
