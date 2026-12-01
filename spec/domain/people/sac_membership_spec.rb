@@ -85,7 +85,7 @@ describe People::SacMembership do
       Fabricate(Group::SektionsMitglieder::Mitglied.sti_name,
         person: person,
         group: groups(:bluemlisalp_mitglieder),
-        start_on: Time.zone.now.beginning_of_year,
+        start_on: 1.year.ago,
         end_on: 1.day.ago)
     end
 
@@ -189,7 +189,7 @@ describe People::SacMembership do
 
   describe "#mitglied?" do
     let(:mitglieder) { groups(:bluemlisalp_mitglieder) }
-    let(:von) { Time.zone.now.beginning_of_year }
+    let(:von) { 1.year.ago.to_date }
     let(:bis) { Time.zone.today.end_of_year }
 
     def create_role(role_type, group: mitglieder, start_on: von, end_on: bis, validate: true)
@@ -226,7 +226,8 @@ describe People::SacMembership do
     end
 
     it "is false with future stammsektion role" do
-      create_role(Group::SektionsMitglieder::Mitglied, start_on: 1.month.from_now)
+      create_role(Group::SektionsMitglieder::Mitglied, start_on: 1.month.from_now,
+        end_on: 1.year.from_now)
 
       expect(membership).not_to be_mitglied
     end
