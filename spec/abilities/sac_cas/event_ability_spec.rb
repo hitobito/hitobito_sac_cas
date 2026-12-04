@@ -54,6 +54,22 @@ describe EventAbility do
     end
   end
 
+  describe Group::SektionsFunktionaere::Finanzen do
+    before do
+      Group::SektionsFunktionaere::Finanzen.create!(group: groups(:bluemlisalp_funktionaere),
+        person: person)
+    end
+
+    it "may update tours in section" do
+      expect(ability).to be_able_to(:update, events(:section_tour))
+    end
+
+    it "may not update tours in other section" do
+      expect(ability).not_to be_able_to(:update,
+        Event::Tour.new(groups: [groups(:matterhorn)]))
+    end
+  end
+
   describe "tourenchef_layer_events_manage" do
     let(:touren_group) { groups(:bluemlisalp_touren_und_kurse) }
 
