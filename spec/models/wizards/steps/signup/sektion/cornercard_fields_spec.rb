@@ -57,4 +57,15 @@ describe Wizards::Steps::Signup::Sektion::CornercardFields do
       expect(fields).not_to be_ordered # with only consent_given
     end
   end
+
+  describe "#data_processing_url" do
+    it "is the same for all languages" do
+      %w[de fr it].each do |locale|
+        I18n.with_locale(locale) do
+          expect(fields.data_processing_url)
+            .to eq "https://www.cornercard.ch/downloads/documents/terms_charge_cas.pdf"
+        end
+      end
+    end
+  end
 end
