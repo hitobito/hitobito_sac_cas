@@ -87,7 +87,7 @@ The output of `rake app:hitobito:roles[true]` will show you the roles hierarchy:
         * Mitgliederverwaltung: []  --  (Group::SektionsFunktionaere::Mitgliederverwaltung)
         * Administration: 2FA [:layer_and_below_full]  --  (Group::SektionsFunktionaere::Administration)
         * Administration (nur lesend): 2FA [:layer_and_below_read]  --  (Group::SektionsFunktionaere::AdministrationReadOnly)
-        * Finanzen: []  --  (Group::SektionsFunktionaere::Finanzen)
+        * Finanzen: [:layer_events_full]  --  (Group::SektionsFunktionaere::Finanzen)
         * Redaktion: []  --  (Group::SektionsFunktionaere::Redaktion)
         * Hüttenobmann*frau: []  --  (Group::SektionsFunktionaere::Huettenobmann)
         * Leserecht: 2FA [:group_and_below_read]  --  (Group::SektionsFunktionaere::Leserecht)
