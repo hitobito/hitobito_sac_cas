@@ -74,7 +74,7 @@ class Group::SektionsFunktionaere < ::Group
   end
 
   class Finanzen < ::Role
-    self.basic_permissions_only = true
+    self.permissions = [:layer_events_full]
   end
 
   class Redaktion < ::Role

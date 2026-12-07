@@ -15,6 +15,10 @@ describe Event::Tours::ReportsController do
       participation: Fabricate(:event_participation, participant: people(:mitglied), event: event)).participation
   end
   let(:params) { {group_id: group.id, event_id: event.id} }
+  let(:finance_person) do
+    Fabricate(Group::SektionsFunktionaere::Finanzen.sti_name,
+      group: groups(:bluemlisalp_funktionaere)).person
+  end
 
   before do
     allow_any_instance_of(Event::Tour).to receive(:reportable?).and_return(true)
@@ -27,6 +31,16 @@ describe Event::Tours::ReportsController do
 
       it "is unauthorized" do
         expect { get :edit, params: params }.to raise_error(CanCan::AccessDenied)
+      end
+    end
+
+    context "as finanzen" do
+      let(:person) { finance_person }
+
+      it "renders edit form" do
+        get :edit, params: params
+
+        expect(response).to be_successful
       end
     end
 
@@ -50,6 +64,43 @@ describe Event::Tours::ReportsController do
   describe "PUT#update" do
     context "as mitglied" do
       let(:person) { people(:mitglied) }
+
+      it "is unauthorized" do
+        expect { put :update, params: params }.to raise_error(CanCan::AccessDenied)
+      end
+    end
+
+    context "as finanzen" do
+      let(:person) { finance_person }
+      let(:report) { event.report }
+
+      before do
+        report.update_columns(submitted_at: 2.days.ago, submitter_id: people(:admin).id,
+          approved_at: 1.day.ago, approver_id: people(:admin).id)
+      end
+
+      it "records payout of approved report" do
+        put :update, params: params.merge(event_tour_report_form: {status_action: "forward"})
+
+        expect(response).to redirect_to(group_event_path(group, event))
+        expect(report.reload.paid_at).to be_present
+        expect(report.payer_id).to eq person.id
+      end
+
+      it "rejects payout of approved report" do
+        put :update, params: params.merge(event_tour_report_form: {status_action: "reject"})
+
+        expect(response).to redirect_to(group_event_path(group, event))
+        expect(report.reload.approved_at).to be_nil
+        expect(report.approver_id).to be_nil
+      end
+    end
+
+    context "as finanzen of other section" do
+      let(:person) do
+        Fabricate(Group::SektionsFunktionaere::Finanzen.sti_name,
+          group: groups(:matterhorn_funktionaere)).person
+      end
 
       it "is unauthorized" do
         expect { put :update, params: params }.to raise_error(CanCan::AccessDenied)
