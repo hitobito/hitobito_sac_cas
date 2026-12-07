@@ -6,7 +6,7 @@
 * Markdown-Tabellen in Mailvorlagen werden auch dargestellt, wenn die Zeilen mit Enter statt Shift+Enter getrennt sind (HIT-1746 / hitobito_sac_cas#2690)
 * Mail "Fehlende Administrationsangaben" führt jede fehlende Angabe nur noch einmal in der Sprache der Mail auf (HIT-1746 / hitobito_sac_cas#2690)
 * Aktivitäten, Zielgruppen und Anforderungen einer Tour sind in der Bearbeitungsmaske stets ersichtlich (hitobito_sac_cas#2681)
-* Kursumfragen werden am Tag nach dem letzten Kurstag automatisch mit einem kursspezifischen SurveyHero Link an die Teilnehmenden versendet, Survey ID und Collector ID werden auf dem Kurstyp erfasst (HIT-1573 / hitobito_sac_cas#2695)
+* Kursumfragen werden am Morgen des letzten Kurstags automatisch mit einem kursspezifischen SurveyHero Link an die Teilnehmenden versendet, Survey ID und Collector ID werden auf dem Kurstyp erfasst (HIT-1573 / hitobito_sac_cas#2695)
 * Die Alpen Export: Personen mit mehreren Abo Rollen oder mit Mitgliedschaft und Abo Rolle erscheinen pro Rolle auf einer eigenen Zeile (HIT-1675 / hitobito_sac_cas#2689)
 * Tourenleiter*innen werden beim Erfassen einer Tour als Leitung eingetragen und können die Leitung ihrer eigenen Touren verwalten (HIT-1768 / hitobito_sac_cas#2728)
 * Austritte mehrerer Familienmitglieder können direkt nacheinander erfasst werden (HIT-1726 / hitobito_sac_cas#2676)

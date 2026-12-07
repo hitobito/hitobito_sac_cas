@@ -32,7 +32,7 @@ aktiv) den Versand:
 - Ist im Status "Bereit zur Durchführung" oder "Abgeschlossen"
 - Hat die Checkbox "Umfrage automatisch versenden" aktiv
 - Hat eine Survey ID und eine Collector ID, aber noch keinen "Link Umfrage"
-- Hatte den letzten Kurstag vor 1 bis 7 Tagen
+- Hat den letzten Kurstag heute oder hatte ihn vor höchstens 7 Tagen
 
 `Events::Courses::SurveyDispatcher` erstellt pro Kurs den Umfragelink (siehe [API](#api)),
 speichert ihn als "Link Umfrage" und verschickt die Umfrage-E-Mail an alle Teilnehmenden in den
