@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas
@@ -171,8 +171,7 @@ module Events::Courses::State
       link_id: participations.select(:id),
       link_type: Event::Participation.sti_name,
       state: [:draft, :open, :payed],
-      type: [ExternalInvoice::CourseParticipation,
-        ExternalInvoice::CourseAnnulation].map(&:sti_name)
+      type: ExternalInvoice::CourseParticipation.sti_name
     )
   end
 
