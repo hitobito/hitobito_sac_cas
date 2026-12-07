@@ -796,6 +796,19 @@ describe Event::Course do
           course.update!(state: :canceled, canceled_reason: :minimum_participants)
         end.to change { Delayed::Job.where("handler like '%CancelInvoiceJob%'").count }.by(2)
       end
+
+      it "keeps annulation invoices of canceled participants" do
+        canceled = course.participations.create!(participant: people(:familienmitglied),
+          state: :canceled, canceled_at: Time.zone.today)
+        annulation = ExternalInvoice::CourseAnnulation.create!(
+          person_id: canceled.participant_id, link: canceled, state: :open
+        )
+
+        expect do
+          course.update!(state: :canceled, canceled_reason: :minimum_participants)
+        end.to change { Delayed::Job.where("handler like '%CancelInvoiceJob%'").count }.by(2)
+        expect(annulation.reload.state).to eq("open")
+      end
     end
   end
 
