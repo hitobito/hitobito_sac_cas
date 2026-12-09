@@ -1,0 +1,97 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "4c5625b614c66fcdbf53effc050c4a5f980222590b28bc930bffe0cf90b70755",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/domain/export/tabular/event/sac_course_finances/leader_compensations.rb",
+      "line": 28,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "CourseCompensationRate.with(:event_starts => event_starts, :event_durations => event_durations).joins(:course_compensation_category => ({ :event_kinds => ({ :events => ([{ :participations => :roles }]) }) })).joins(\"INNER JOIN event_starts ON event_starts.event_id = events.id\").joins(\"INNER JOIN event_durations ON event_durations.event_id = events.id\").where(:course_compensation_categories => ({ :leader_settlement => true, :kind => :day })).where(:events => ({ :id => course_ids })).where(\"(event_starts.date_on >= valid_from) AND (valid_to IS NULL OR valid_to >= event_starts.date_on)\").where(:event_roles => ({ :type => highest_leader_role })).group(\"events.id\").sum(\"#{rate_column} * COALESCE(event_participations.actual_days, event_durations.days)\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Export::Tabular::Event::SacCourseFinances::LeaderCompensations",
+        "method": "fetch"
+      },
+      "user_input": "rate_column",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": "Only class constants and fixed role names are interpolated, no request input."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "581c5ed5345f370cb0dcd5a1076f628f2c2355c1fbde76536752bde30065e0b7",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/domain/export/tabular/event/sac_course_finances/leader_compensations.rb",
+      "line": 61,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"CASE #{Event::Course.leader_types.map.with_index do\n \"WHEN r.type = '#{role.sti_name}' THEN #{i}\"\n end.join(\" \")} END\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Export::Tabular::Event::SacCourseFinances::LeaderCompensations",
+        "method": "leader_order"
+      },
+      "user_input": "Event::Course.leader_types.map.with_index do\n \"WHEN r.type = '#{role.sti_name}' THEN #{i}\"\n end.join(\" \")",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Only class constants and fixed role names are interpolated, no request input."
+    },
+    {
+      "warning_type": "Command Injection",
+      "warning_code": 14,
+      "fingerprint": "82810481cf9c36f3c2d17fdfc6ae57cd53d05ce01efd4c19f67e928b7bb8bab5",
+      "check_name": "Execute",
+      "message": "Possible command injection",
+      "file": "app/domain/sac_exports/cluster_context.rb",
+      "line": 23,
+      "link": "https://brakemanscanner.org/docs/warning_types/command_injection/",
+      "code": "`oc get --namespace #{namespace} secret pg-database-credentials -o json | jq '.data'`",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "SacExports::ClusterContext",
+        "method": "credentials"
+      },
+      "user_input": "namespace",
+      "confidence": "Medium",
+      "cwe_id": [
+        77
+      ],
+      "note": "Only called from rake tasks with fixed environment symbols, no request input."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "e363edd9c87471b2e076e1a27c4e4f09b269306a22856ad2a72be419843ce594",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/domain/events/filter/tour_essentials.rb",
+      "line": 61,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "scope.joins(\"INNER JOIN events_#{table} ON events.id = events_#{table}.event_id\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Events::Filter::TourEssentials",
+        "method": "filter_essential_or_parent"
+      },
+      "user_input": "table",
+      "confidence": "Weak",
+      "cwe_id": [
+        89
+      ],
+      "note": "Only fixed association names from the filter are interpolated, no request input."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}
