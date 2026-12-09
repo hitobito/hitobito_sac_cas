@@ -29,7 +29,7 @@ export default class extends Controller {
   static targets = ["option", "parent", "counter", "resetLink"];
 
   connect() {
-    this.parentTargets.forEach((parent) => this.refreshParent(parent.closest("fieldset")));
+    this.parentTargets.forEach((parent) => { this.refreshParent(parent.closest("fieldset")); });
     this.updateCounter();
   }
 
@@ -60,7 +60,7 @@ export default class extends Controller {
       option.checked = false;
       option.dispatchEvent(new Event("change", {bubbles: true}));
     });
-    this.parentTargets.forEach((parent) => this.refreshParent(parent.closest("fieldset")));
+    this.parentTargets.forEach((parent) => { this.refreshParent(parent.closest("fieldset")); });
     this.updateCounter();
     this.element.closest("form").requestSubmit();
   }

@@ -25,7 +25,7 @@ export default class extends Controller {
     const nestedFormElement = this.element.querySelector("[data-controller*='nested-form']")
     rows
       .filter(row => row.count > 0 && !unchangedRows.has(row))
-      .forEach(row => this.addRow(nestedFormElement, row))
+      .forEach(row => { this.addRow(nestedFormElement, row); })
   }
 
   matchesRow(fieldsElement, { description, count, amount }) {

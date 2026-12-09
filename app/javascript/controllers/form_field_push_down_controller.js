@@ -33,11 +33,12 @@ export default class extends Controller {
     switch (control.type) {
       case "checkbox":
         return control.checked === control.defaultChecked;
-      case "select-one":
+      case "select-one": {
         const defaultOption = Array.from(control.options).find(
           (option) => option.defaultSelected
         );
         return control.value === defaultOption.value;
+      }
       default:
         return control.value === control.defaultValue;
     }

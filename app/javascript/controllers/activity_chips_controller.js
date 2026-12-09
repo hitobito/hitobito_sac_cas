@@ -24,7 +24,7 @@ export default class extends Controller {
   static targets = ["activity", "chipRow", "chip"];
 
   connect() {
-    this.activityTargets.forEach((activity) => this.syncChipRow(activity));
+    this.activityTargets.forEach((activity) => { this.syncChipRow(activity); });
   }
 
   toggleActivity(event) {
@@ -46,7 +46,7 @@ export default class extends Controller {
 
     row.hidden = !activityCheckbox.checked;
     if (!activityCheckbox.checked) {
-      row.querySelectorAll('[data-sac-cas--activity-chips-target="chip"]').forEach((chip) => this.deactivateChip(chip));
+      row.querySelectorAll('[data-sac-cas--activity-chips-target="chip"]').forEach((chip) => { this.deactivateChip(chip); });
     }
   }
 

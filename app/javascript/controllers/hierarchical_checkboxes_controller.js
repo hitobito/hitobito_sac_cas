@@ -19,7 +19,7 @@ export default class extends Controller {
   checkPrevious(checkbox) {
     let after = false;
     this.checkboxTargets.forEach((box) => {
-      if (box == checkbox) after = true;
+      if (box === checkbox) after = true;
       if (!after && !box.disabled) {
         box.checked = true;
       }
@@ -32,7 +32,7 @@ export default class extends Controller {
       if (after && !box.disabled) {
         box.checked = false;
       }
-      if (box == checkbox) after = true;
+      if (box === checkbox) after = true;
     });
   }
 }

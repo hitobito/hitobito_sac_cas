@@ -46,13 +46,13 @@ export default class extends Controller {
   restoreAllowedOptgroups(technicalRequirementsTom, allowedGroupIds) {
     Object.values(this.allOptgroups)
       .filter((optgroup) => allowedGroupIds.includes(String(optgroup.value)))
-      .forEach((optgroup) => technicalRequirementsTom.addOptionGroup(optgroup.value, optgroup));
+      .forEach((optgroup) => { technicalRequirementsTom.addOptionGroup(optgroup.value, optgroup); });
   }
 
   restoreAllowedOptions(technicalRequirementsTom, allowedGroupIds) {
     Object.values(this.allOptions)
       .filter((option) => allowedGroupIds.includes(String(option.group)))
-      .forEach((option) => technicalRequirementsTom.addOption(option));
+      .forEach((option) => { technicalRequirementsTom.addOption(option); });
   }
 
   removeDisallowedSelections(technicalRequirementsTom, allowedGroupIds) {

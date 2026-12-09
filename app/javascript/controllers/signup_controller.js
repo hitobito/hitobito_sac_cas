@@ -36,11 +36,11 @@ export default class extends Controller {
     const birthday = moment(elem.value, ["dd.mm.yyyy", "dd/mm/yyyy"]);
     const adult = moment().year() - birthday.year() >= this.adultFromValue;
     if (adult) {
-      this.optionalLabelTargets.forEach((e) => e.classList.add("d-none"));
-      this.requiredLabelTargets.forEach((e) => e.classList.remove("d-none"));
+      this.optionalLabelTargets.forEach((e) => { e.classList.add("d-none"); });
+      this.requiredLabelTargets.forEach((e) => { e.classList.remove("d-none"); });
     } else {
-      this.requiredLabelTargets.forEach((e) => e.classList.add("d-none"));
-      this.optionalLabelTargets.forEach((e) => e.classList.remove("d-none"));
+      this.requiredLabelTargets.forEach((e) => { e.classList.add("d-none"); });
+      this.optionalLabelTargets.forEach((e) => { e.classList.remove("d-none"); });
     }
   }
 
@@ -65,7 +65,7 @@ export default class extends Controller {
       })
         .then((r) => r.text())
         .then((text) => JSON.parse(text))
-        .then(function (json) {
+        .then((json) => {
           if (json.exists) {
             srcElement.classList.add("is-invalid");
             emailInfoTarget.classList.remove("d-none");
