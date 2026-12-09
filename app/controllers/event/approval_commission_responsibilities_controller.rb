@@ -42,10 +42,6 @@ class Event::ApprovalCommissionResponsibilitiesController < ApplicationControlle
       model: Event::ApprovalCommissionResponsibility.model_name.human(count: 2))
   end
 
-  def permitted_params
-    params.require(:event_approval_commission_responsibilities).permit!
-  end
-
   def authorize_action
     authorize!(:update, group)
   end
