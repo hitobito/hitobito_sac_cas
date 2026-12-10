@@ -22,6 +22,7 @@ describe People::Neuanmeldungen::ApprovesController do
     it "calls People::Neuanmeldungen::Approve::call" do
       approver = People::Neuanmeldungen::Approve.new
       expect(People::Neuanmeldungen::Approve).to receive(:new).and_return(approver)
+      allow(approver).to receive(:applicable_roles).and_return([])
       expect(approver).to receive(:attributes=).with({group: group, people_ids: people_ids})
       expect(approver).to receive(:call)
 
@@ -67,6 +68,51 @@ describe People::Neuanmeldungen::ApprovesController do
       send_request
 
       expect(response).to redirect_to(group_people_path(group_id: group.id))
+    end
+  end
+
+  context "without any role in the section" do
+    before { sign_in(Fabricate(:person)) }
+
+    let(:group) { groups(:bluemlisalp_neuanmeldungen_sektion) }
+    let(:people_ids) { Array.new(3) { Fabricate(:person).id } }
+    let(:applicant_roles) { group.roles.where(type: Group::SektionsNeuanmeldungenSektion::Neuanmeldung.sti_name) }
+
+    before do
+      people_ids.each do |id|
+        Fabricate(Group::SektionsNeuanmeldungenSektion::Neuanmeldung.sti_name,
+          group: group, person: Person.find(id), beitragskategorie: :adult)
+      end
+    end
+
+    it "denies creating and does not approve any applicant" do
+      expect {
+        post :create, params: {group_id: group.id, ids: people_ids.join(",")}
+      }.to raise_error(CanCan::AccessDenied)
+      expect(applicant_roles.count).to eq(people_ids.size)
+    end
+  end
+
+  context "as a Schreibrecht of the section" do
+    let(:group) { groups(:bluemlisalp_neuanmeldungen_sektion) }
+    let(:people_ids) { Array.new(2) { Fabricate(:person).id } }
+
+    before do
+      sign_in(Fabricate(:person).tap do |schreibrecht|
+        Fabricate(Group::SektionsNeuanmeldungenSektion::Schreibrecht.sti_name,
+          group: group, person: schreibrecht)
+      end)
+      people_ids.each do |id|
+        Fabricate(Group::SektionsNeuanmeldungenSektion::Neuanmeldung.sti_name,
+          group: group, person: Person.find(id), beitragskategorie: :adult)
+      end
+    end
+
+    it "approves the applicants" do
+      post :create, params: {group_id: group.id, ids: people_ids.join(",")}
+      expect(response).to redirect_to(group_people_path(group_id: group.id))
+      expect(Group::SektionsNeuanmeldungenNv::Neuanmeldung.where(person_id: people_ids).count)
+        .to eq(people_ids.size)
     end
   end
 end

@@ -8,8 +8,6 @@
 module People
   module Neuanmeldungen
     class RejectsController < HandlerController
-      skip_authorization_check
-
       self.handler_class = People::Neuanmeldungen::Reject
       self.permitted_attrs = [:group_id, :ids, :note, :locale]
 

@@ -33,6 +33,10 @@ module People::Neuanmeldungen
       end.uniq
     end
 
+    def applicable_roles
+      group.roles.where(type: NEUANMELDUNGEN_ROLES.map(&:sti_name), person: applicable_people)
+    end
+
     def paying_person?(role)
       role.person.sac_membership.paying_person?(role.beitragskategorie)
     end
@@ -46,10 +50,6 @@ module People::Neuanmeldungen
     def approved_neuanmeldungen_role(role)
       role_type = role.class.to_s.demodulize
       APPROVED_NEUANMELDUNGEN_GROUP.const_get(role_type)
-    end
-
-    def applicable_roles
-      group.roles.where(type: NEUANMELDUNGEN_ROLES.map(&:sti_name), person: applicable_people)
     end
 
     def non_applicable_roles

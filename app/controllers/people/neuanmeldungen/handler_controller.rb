@@ -12,15 +12,16 @@ module People
 
       respond_to :js, only: [:new]
 
+      before_action :assign_attributes
+      before_action :authorize_group_and_roles
+
       class_attribute :handler_class
       class_attribute :permitted_attrs
 
       def new
-        assign_attributes
       end
 
       def create
-        assign_attributes
         handler.call
         redirect_to group_people_path(group_id: group), notice: success_notice
       end
@@ -53,6 +54,11 @@ module People
           people_ids: people_ids,
           **permitted_params.except(:group_id, :ids, :locale).to_h.symbolize_keys
         }
+      end
+
+      def authorize_group_and_roles
+        authorize!(:update, group)
+        handler.applicable_roles.each { |role| authorize!(:update, role) }
       end
 
       def count

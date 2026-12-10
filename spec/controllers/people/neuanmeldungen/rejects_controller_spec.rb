@@ -22,6 +22,7 @@ describe People::Neuanmeldungen::RejectsController do
     it "calls People::Neuanmeldungen::Reject::call" do
       rejector = People::Neuanmeldungen::Reject.new
       expect(People::Neuanmeldungen::Reject).to receive(:new).and_return(rejector)
+      allow(rejector).to receive(:applicable_roles).and_return([])
       expect(rejector).to receive(:attributes=).with({
         group: group,
         people_ids: people_ids,
@@ -72,6 +73,29 @@ describe People::Neuanmeldungen::RejectsController do
       send_request
 
       expect(response).to redirect_to(group_people_path(group_id: group.id))
+    end
+  end
+
+  context "without any role in the section" do
+    before { sign_in(Fabricate(:person)) }
+
+    let(:group) { groups(:bluemlisalp_neuanmeldungen_sektion) }
+    let(:people_ids) { Array.new(3) { Fabricate(:person).id } }
+    let(:applicant_roles) { group.roles.where(type: Group::SektionsNeuanmeldungenSektion::Neuanmeldung.sti_name) }
+
+    before do
+      people_ids.each do |id|
+        Fabricate(Group::SektionsNeuanmeldungenSektion::Neuanmeldung.sti_name,
+          group: group, person: Person.find(id), beitragskategorie: :adult)
+      end
+    end
+
+    it "denies creating and does not reject any applicant" do
+      expect {
+        post :create,
+          params: {group_id: group.id, ids: people_ids.join(","), note: "no"}
+      }.to raise_error(CanCan::AccessDenied)
+      expect(applicant_roles.count).to eq(people_ids.size)
     end
   end
 end
