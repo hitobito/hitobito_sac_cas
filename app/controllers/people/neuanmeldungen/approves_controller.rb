@@ -8,8 +8,6 @@
 module People
   module Neuanmeldungen
     class ApprovesController < HandlerController
-      skip_authorization_check
-
       self.handler_class = People::Neuanmeldungen::Approve
       self.permitted_attrs = [:group_id, :ids, :locale]
     end
