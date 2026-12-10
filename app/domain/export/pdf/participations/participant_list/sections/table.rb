@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2025, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2025-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -89,7 +89,7 @@ class Export::Pdf::Participations::ParticipantList::Sections::Table < Export::Pd
       person.last_name,
       person.address,
       "#{person.zip_code} #{person.town}",
-      person.email,
+      {content: person.email.to_s, single_line: true},
       phone_numbers(person, SacPhoneNumbers::FIXED_SLOT_KEYS),
       Person::LANGUAGES[person.language&.to_sym],
       person.gender_label,

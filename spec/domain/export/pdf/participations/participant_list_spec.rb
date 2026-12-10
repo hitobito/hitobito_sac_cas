@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2025, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2025-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -125,6 +125,32 @@ describe Export::Pdf::Participations::ParticipantList do
         "Deutsch",
         "divers"]
     )
+  end
+
+  context "with long email" do
+    let(:email) { "very.long.email.address.for.testing@sub.domain.hitobito.example.com" }
+
+    before { people(:mitglied).update_columns(email:) }
+
+    it "renders email on a single line with reduced font size" do
+      index = text_analyzer.strings.index(email)
+
+      expect(index).to be_present
+      expect(text_analyzer.font_settings[index][:size]).to be < described_class::FONT_SIZE
+    end
+  end
+
+  context "with short email" do
+    let(:email) { "short@example.com" }
+
+    before { people(:mitglied).update_columns(email:) }
+
+    it "renders email with regular font size" do
+      index = text_analyzer.strings.index(email)
+
+      expect(index).to be_present
+      expect(text_analyzer.font_settings[index][:size]).to eq(described_class::FONT_SIZE)
+    end
   end
 
   context "for leaders" do
