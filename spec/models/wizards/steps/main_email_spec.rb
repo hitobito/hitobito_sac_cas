@@ -30,7 +30,7 @@ describe Wizards::Steps::MainEmail do
     end
 
     context "with valid email" do
-      let(:params) { {email: "foo@bar.ch"} }
+      let(:params) { {email: "foo@hitobito.ch"} }
 
       it { is_expected.to be_valid }
 
