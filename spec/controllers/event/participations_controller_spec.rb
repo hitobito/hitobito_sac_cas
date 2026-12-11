@@ -1134,8 +1134,15 @@ describe Event::ParticipationsController do
           end
         end
 
-        context "as admin" do
+        context "as section administrator" do
+          let(:user) { Fabricate(:person) }
           let(:event) { Fabricate(:sac_tour, groups: [groups(:bluemlisalp)]) }
+
+          before do
+            Group::SektionsFunktionaere::Administration.create!(
+              person: user, group: groups(:bluemlisalp_funktionaere)
+            )
+          end
 
           it "cancels participations, generates no invoice but sends email" do
             freeze_time
@@ -1155,6 +1162,16 @@ describe Event::ParticipationsController do
               .and change { ExternalInvoice::CourseAnnulation.count }.by(0)
 
             expect(participation.canceled_at).to eq(5.days.ago.to_date)
+          end
+        end
+
+        context "as top-level admin" do
+          let(:event) { Fabricate(:sac_tour, groups: [groups(:bluemlisalp)]) }
+
+          it "denies cancel, because the top-level admin role does not cover the section's layer" do
+            expect do
+              put :cancel, params: params.merge(event_participation: {canceled_at: 5.days.ago.to_date})
+            end.to raise_error(CanCan::AccessDenied)
           end
         end
       end

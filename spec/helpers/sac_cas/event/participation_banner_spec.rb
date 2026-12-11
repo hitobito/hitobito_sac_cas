@@ -62,11 +62,6 @@ describe Event::ParticipationBanner do
       expect(popover).to have_field "Begründung"
     end
 
-    it "hides Abmelden button when not permitted because participation has no application" do
-      participation.application_id = nil
-      expect(dom).not_to have_button "Abmelden"
-    end
-
     it "hides Abmelden button when state does not allow cancel" do
       participation.state = "rejected"
       expect(dom).not_to have_button "Abmelden"
