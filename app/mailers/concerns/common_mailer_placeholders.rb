@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -59,8 +59,9 @@ module CommonMailerPlaceholders
   end
 
   def placeholder_profile_links
-    links = @person.household.people.map { link_to(_1.full_name, person_url(_1)) }
-    safe_join(links, raw("<br />"))
+    main_people, others = @person.household.people.partition(&:sac_family_main_person)
+    links = (main_people + others).map { link_to("#{_1.full_name} (#{_1.id})", person_url(_1)) }
+    safe_join(links, ", ")
   end
 
   def placeholder_faq_url

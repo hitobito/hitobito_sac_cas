@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -110,22 +110,23 @@ CustomContent.seed(:key,
      "phone-number, address-care-of, street-with-number, postbox, zip-code, town, country, " \
      "section-name, membership-category,  invoice-details,  faq-url"},
   {key: Memberships::TerminateMembershipMailer::LEAVE_ZUSATZSEKTION,
-   placeholders_required: "person-name, sektion-name, terminate-on",
-   placeholders_optional: "profile-links"},
+   placeholders_required: "person-name, section-name, terminate-on",
+   placeholders_optional: "first-name, last-name, person-ids, profile-links"},
   {key: Memberships::TerminateMembershipMailer::TERMINATE_MEMBERSHIP,
-   placeholders_required: "person-name, sektion-name, terminate-on",
-   placeholders_optional: "profile-links"},
+   placeholders_required: "person-name, section-name, terminate-on",
+   placeholders_optional: "first-name, last-name, person-ids, profile-links"},
   {key: Memberships::TerminateAboMagazinAbonnentMailer::TERMINATE_ABONNENT,
    placeholders_required: "person-name, terminate-on",
    placeholders_optional: "profile-links"},
   {key: Memberships::SwitchStammsektionMailer::CONFIRMATION,
    placeholders_required: "person-name, group-name",
-   placeholders_optional: "person-id, profile-links"},
+   placeholders_optional: "person-id, first-name, last-name, person-ids, profile-links, " \
+     "previous-group-name"},
   {key: People::NeuanmeldungenMailer::APPROVED,
-   placeholders_required: "first-name, sektion-name",
+   placeholders_required: "first-name, section-name",
    placeholders_optional: "profile-url, profile-links"},
   {key: People::NeuanmeldungenMailer::REJECTED,
-   placeholders_required: "first-name, sektion-name"},
+   placeholders_required: "first-name, section-name"},
   {key: People::SektionsfunktionaereMailer::ONBOARDING_PRAESIDIUM,
    placeholders_optional: "person-id, first-name, last-name, profile-url, " \
     "role-name, role-start, role-end, role-group, role-sektion"},
@@ -452,7 +453,7 @@ CustomContent::Translation.seed_once(:custom_content_id, :locale,
   },
   {custom_content_id: CustomContent.get(Signup::SektionMailer::CONFIRMATION).id,
    locale: "de",
-   label: "SAC Eintritt: Bestellbestätigung ohne Freigabe",
+   label: "Mitgliedschaften: Bestellbestätigung ohne Freigabe",
    subject: "SAC Eintritt Bestellbestätigung",
    body: "Hallo {first-name},<br><br>" \
     "Wir freuen uns sehr, dass du dich für eine SAC-Mitgliedschaft entscheiden hast " \
@@ -488,7 +489,7 @@ CustomContent::Translation.seed_once(:custom_content_id, :locale,
     "Viel Spass beim SAC!"},
   {custom_content_id: CustomContent.get(Signup::SektionMailer::APPROVAL_PENDING_CONFIRMATION).id,
    locale: "de",
-   label: "SAC Eintritt: Bestellbestätigung mit Freigabe",
+   label: "Mitgliedschaften: Bestellbestätigung mit Freigabe",
    subject: "SAC Eintritt Bestellbestätigung",
    body: "Hallo {first-name},<br><br>" \
     "Wir freuen uns sehr, dass du dich für eine SAC-Mitgliedschaft interessierst " \
@@ -526,7 +527,7 @@ CustomContent::Translation.seed_once(:custom_content_id, :locale,
     "Vielen Dank"},
   {custom_content_id: CustomContent.get(Memberships::JoinZusatzsektionMailer::CONFIRMATION).id,
    locale: "de",
-   label: "Zusatzsektion Eintritt: Bestellbestätigung ohne Freigabe",
+   label: "Mitgliedschaften: Bestellbestätigung Zusatzsektion ohne Freigabe",
    subject: "Zusatzsektion Eintritt Bestellbestätigung",
    body: "Hallo {first-name},<br><br>" \
     "Wir freuen uns sehr, dass du dich für eine Zusatzsektion interessierst " \
@@ -563,7 +564,7 @@ CustomContent::Translation.seed_once(:custom_content_id, :locale,
   {custom_content_id:
      CustomContent.get(Memberships::JoinZusatzsektionMailer::APPROVAL_PENDING_CONFIRMATION).id,
    locale: "de",
-   label: "Zusatzsektion Eintritt: Bestellbestätigung mit Freigabe",
+   label: "Mitgliedschaften: Bestellbestätigung Zusatzsektion mit Freigabe",
    subject: "Zusatzsektion Eintritt Bestellbestätigung",
    body: "Hallo {first-name},<br><br>" \
     "Wir freuen uns sehr, dass du dich für eine Zusatzsektion interessierst " \
@@ -601,7 +602,7 @@ CustomContent::Translation.seed_once(:custom_content_id, :locale,
     "Vielen Dank!"},
   {custom_content_id: CustomContent.get(Invoices::SacMembershipsMailer::MEMBERSHIP_ACTIVATED).id,
    locale: "de",
-   label: "SAC Eintritt: Mitgliedschaftsaktivierung",
+   label: "Mitgliedschaften: Mitgliedschaftsaktivierung",
    subject: "SAC Eintritt Bestellbestätigung",
    body: "Hallo {first-name},<br><br>" \
     "Vielen Dank für deine Zahlung, welche bei uns eingegangen ist. Deine Mitgliedschaft ist " \
@@ -617,18 +618,18 @@ CustomContent::Translation.seed_once(:custom_content_id, :locale,
    label: "Mitgliedschaften: Bestätigung Austritt Zusatzsektion",
    subject: "Bestätigung Austritt Zusatzsektion",
    body: "Hallo {person-name},<br><br>" \
-    "Der Austritt aus {sektion-name} wurde per {terminate-on} vorgenommen."},
+    "Der Austritt aus {section-name} wurde per {terminate-on} vorgenommen."},
   {custom_content_id:
      CustomContent.get(Memberships::TerminateMembershipMailer::TERMINATE_MEMBERSHIP).id,
    locale: "de",
-   label: "Bestätigung SAC Austritt",
+   label: "Mitgliedschaften: Bestätigung Austritt",
    subject: "Der SAC Austritt wurde per {terminate-on} vorgenommen",
    body: "Hallo {person-name},<br><br>" \
     "Der SAC Austritt wurde per {terminate-on} vorgenommen."},
   {custom_content_id:
      CustomContent.get(Memberships::TerminateAboMagazinAbonnentMailer::TERMINATE_ABONNENT).id,
    locale: "de",
-   label: "Mitgliedschaften: Kündigung Die Alpen",
+   label: "Abo Magazin: Kündigungsbestätigung",
    subject: "Kündigung Die Alpen",
    body: "Hallo {person-name},<br><br>" \
     "Die Kündigung der Die Alpen wurde per {terminate-on} vorgenommen."},
@@ -640,12 +641,12 @@ CustomContent::Translation.seed_once(:custom_content_id, :locale,
     "Der Sektionswechsel zu {group-name} wurde vorgenommen."},
   {custom_content_id: CustomContent.get(People::NeuanmeldungenMailer::APPROVED).id,
    locale: "de",
-   label: "SAC Eintritt: Antragsbestätigung",
+   label: "Mitgliedschaften: Antragsbestätigung",
    subject: "SAC Eintritt Antragsbestätigung",
    body: "Hallo {first-name},<br><br>" \
     "Vielen Dank für dein Interesse an einer Mitgliedschaft beim Schweizer Alpen-Club SAC." \
     "<br><br>" \
-    "Die {sektion-name} hat deinen Antrag geprüft und wir freuen uns, dir mitzuteilen, dass " \
+    "Die {section-name} hat deinen Antrag geprüft und wir freuen uns, dir mitzuteilen, dass " \
     "dein Antrag angenommen wurde. Herzlich Willkommen beim Schweizer Alpen-Club SAC!<br><br>" \
     "Du wirst in Kürze eine weitere E-Mail mit der Mitglieder-Rechnung erhalten. Sobald die " \
     "Zahlung bei uns eingegangen ist, wird deine Mitgliedschaft vollständig aktiviert und alle " \
@@ -656,12 +657,12 @@ CustomContent::Translation.seed_once(:custom_content_id, :locale,
     "Viel Spass beim SAC!"},
   {custom_content_id: CustomContent.get(People::NeuanmeldungenMailer::REJECTED).id,
    locale: "de",
-   label: "SAC Eintritt: Antragsablehnung",
+   label: "Mitgliedschaften: Antragsablehnung",
    subject: "SAC Eintritt Antragsablehnung",
    body: "Hallo {first-name},<br><br>" \
     "Vielen Dank für dein Interesse an einer Mitgliedschaft beim Schweizer Alpen-Club SAC." \
     "<br><br>" \
-    "Die {sektion-name} hat deinen Antrag geprüft. Leider müssen wir dir mitteilen, " \
+    "Die {section-name} hat deinen Antrag geprüft. Leider müssen wir dir mitteilen, " \
     "dass die Sektion deinem Antrag auf Mitgliedschaft nicht entsprechen kann.<br><br>" \
     "Jede Sektion hat ihre eigenen Aufnahmekriterien. " \
     "Somit empfehlen wir dir, deinen Antrag an eine andere Sektion deiner Wahl zu stellen." \

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -23,6 +23,13 @@ describe Memberships::SwitchStammsektionMailer do
     expect(mail.subject).to eq "Bestätigung Sektionswechsel"
     expect(mail.body).to match("Hallo Anna Admin")
     expect(mail.body).to match("Der Sektionswechsel zu SAC Blüemlisalp wurde vorgenommen.")
+  end
+
+  it "renders previous group name" do
+    CustomContent.get(described_class::CONFIRMATION)
+      .update!(body: "{person-name} {group-name} {previous-group-name}")
+
+    expect(mail.body).to match("Anna Admin SAC Blüemlisalp SAC Matterhorn")
   end
 
   it "sends confirmation email to geschaefsstelle if configured" do

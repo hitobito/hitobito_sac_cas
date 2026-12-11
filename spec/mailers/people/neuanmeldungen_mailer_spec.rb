@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -28,7 +28,7 @@ describe People::NeuanmeldungenMailer do
     it "considers person's language when sending" do
       CustomContent.get(People::NeuanmeldungenMailer::APPROVED)
         .update!(locale: :fr, label: "lal", subject: "Acceptee",
-          body: "Bonjour {first-name} {sektion-name}")
+          body: "Bonjour {first-name} {section-name}")
       person.update!(language: :fr)
       expect(mail.subject).to eq("Acceptee")
       expect(mail.body.to_s).to include("Bonjour")
@@ -52,7 +52,7 @@ describe People::NeuanmeldungenMailer do
     it "considers person's language when sending" do
       CustomContent.get(People::NeuanmeldungenMailer::REJECTED)
         .update!(locale: :fr, label: "lal", subject: "Rejetée",
-          body: "Bonjour {first-name} {sektion-name}")
+          body: "Bonjour {first-name} {section-name}")
       person.update!(language: :fr)
       expect(mail.subject).to eq("Rejetée")
       expect(mail.body.to_s).to include("Bonjour")
