@@ -2372,6 +2372,18 @@
             "match",
             "not_match"
           ]
+        },
+        "active": {
+          "type": "string",
+          "operators": [
+            "eq"
+          ],
+          "single": true,
+          "allow": [
+            "true",
+            "false",
+            "all"
+          ]
         }
       },
       "relationships": {
