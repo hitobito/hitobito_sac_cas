@@ -1,4 +1,4 @@
--#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of hitobito and licensed under the
+-#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of hitobito and licensed under the
 -#  Affero General Public License version 3 or later. See the COPYING file at the top-level directory
 -#  or at https://github.com/hitobito/hitobito.
 
@@ -6,9 +6,13 @@
   = render 'wizards/signup/section_fee_summary', active: wizard.beitragskategorie_unknown?,
     adult: wizard.fees_for(:adult),
     family: wizard.fees_for(:family),
-    youth: wizard.fees_for(:youth)
+    youth: wizard.fees_for(:youth),
+    show_discount_hint: true
 
-  = render 'wizards/signup/section_fee_details', active: wizard.beitragskategorie_adult?, presenter: wizard.fees_for(:adult)
-  = render 'wizards/signup/section_fee_details', active: wizard.beitragskategorie_family?, presenter: wizard.fees_for(:family)
-  = render 'wizards/signup/section_fee_details', active: wizard.beitragskategorie_youth?, presenter: wizard.fees_for(:youth)
+  = render 'wizards/signup/section_fee_details', active: wizard.beitragskategorie_adult?, presenter: wizard.fees_for(:adult),
+    show_discount_hint: true
+  = render 'wizards/signup/section_fee_details', active: wizard.beitragskategorie_family?, presenter: wizard.fees_for(:family),
+    show_discount_hint: true
+  = render 'wizards/signup/section_fee_details', active: wizard.beitragskategorie_youth?, presenter: wizard.fees_for(:youth),
+    show_discount_hint: true
   = render(SelfRegistration::InfosComponent.new)

@@ -4,6 +4,10 @@
 #  https://github.com/hitobito/hitobito_sac_cas.
 
 de:
+  date:
+    formats:
+      day_month: "%-d. %B"
+
   global:
     date_field_placeholder: DD.MM.YYYY
     phone_placeholder: +41 77 123 45 67
@@ -2433,6 +2437,25 @@ de:
         adult: Einzelmitglied
         family: Familienmitglied
         youth: Jugendmitglied
+      discount_hint:
+        discount: >-
+          Bei Eintritt ab dem %{date} erhältst du %{percent}% Rabatt auf den jährlichen Beitrag
+          des laufenden Jahres. Davon ausgenommen ist die Eintrittsgebühr, welche vollumfänglich
+          verrechnet wird.
+        last_discount: >-
+          Bei Eintritt ab dem %{date} erhältst du %{percent}% Rabatt auf den jährlichen Beitrag
+          des laufenden Jahres. Die Eintrittsgebühr wird verrechnet.
+        waived: >-
+          Bei Eintritt ab dem %{date} entfällt der jährliche Beitrag des laufenden Jahres.
+          Die Eintrittsgebühr wird verrechnet.
+        change: >-
+          Bei Eintritt vor dem %{date} erhältst du %{percent}% Rabatt auf den jährlichen Beitrag
+          des laufenden Jahres. Bei Eintritt ab dem %{date} erhältst du %{next_percent}% Rabatt
+          auf den jährlichen Beitrag des laufenden Jahres. Die Eintrittsgebühr wird verrechnet.
+        change_to_waived: >-
+          Bei Eintritt vor dem %{date} erhältst du %{percent}% Rabatt auf den jährlichen Beitrag
+          des laufenden Jahres. Bei Eintritt ab dem %{date} entfällt der jährliche Beitrag des
+          laufenden Jahres. Die Eintrittsgebühr wird verrechnet.
       section_signup_fee_presenter:
         annual_fee: jährlicher Beitrag
         entry_fee: "+ einmalige Eintrittsgebühr"
