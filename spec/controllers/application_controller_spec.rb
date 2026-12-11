@@ -31,17 +31,21 @@ describe ChangelogController do
     header = dom.find("meta[name=description] + script", visible: false)
     footer = dom.find("footer > noscript", visible: false)
 
-    expect(header.native.to_s).to eq <<~HTML.strip
-      <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-      })(window,document,'script','dataLayer','123abc');</script>
-    HTML
+    expect(header.native.to_s).to include("'dataLayer','123abc');")
+    expect(header.native["nonce"]).to be_present
 
     expect(footer.native.to_s).to eq <<~HTML.strip.tr("\n", " ")
       <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=123abc"
       height="-1" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     HTML
+  end
+
+  it "allows the Google Tag Manager script source only if the key is present" do
+    get :index
+    expect(request.content_security_policy.script_src).not_to include("https://www.googletagmanager.com")
+
+    allow(Settings).to receive_message_chain("google_tag_manager.key").and_return(key)
+    get :index
+    expect(request.content_security_policy.script_src).to include("https://www.googletagmanager.com")
   end
 end
