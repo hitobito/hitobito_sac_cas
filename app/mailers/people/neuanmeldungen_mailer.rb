@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -31,14 +31,6 @@ class People::NeuanmeldungenMailer < ApplicationMailer
     I18n.with_locale(person.language) do
       compose(person.email, content_key)
     end
-  end
-
-  def placeholder_first_name
-    @person.first_name
-  end
-
-  def placeholder_sektion_name
-    @section.to_s
   end
 
   def placeholder_profile_url

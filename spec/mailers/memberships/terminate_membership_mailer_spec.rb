@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -31,14 +31,14 @@ describe Memberships::TerminateMembershipMailer do
       body = <<-TEXT
         Bonjour {person-name},
         Nous avons pris acte avec regret de ta sortie du CAS. Ton affiliation sera résiliée au {terminate-on}.
-        Ta section {sektion-name} sera informée de ta sortie.
+        Ta section {section-name} sera informée de ta sortie.
         Un grand merci pour ta fidélité envers le Club Alpin Suisse CAS.
         Salutations sportives,
       TEXT
       I18n.with_locale(:fr) do
         CustomContent.get(Memberships::TerminateMembershipMailer::TERMINATE_MEMBERSHIP)
           .update!(label: subject, subject: subject, body: body,
-            body_de: "{person-name}{sektion-name}")
+            body_de: "{person-name}{section-name}")
       end
       person.update!(language: :fr)
 
