@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -81,7 +81,19 @@ describe Invoices::SacMembershipsMailer do
 
     person.household.people.each do |household_person|
       expect(mail.body).to include(person_url(household_person))
-      expect(mail.body).to include(household_person.full_name)
+      expect(mail.body).to include("#{household_person.full_name} (#{household_person.id})")
     end
+  end
+
+  it "profile-links placeholder lists family main person first" do
+    other_adult = Fabricate(:person)
+    create_household(person, other_adult)
+    person.household.set_family_main_person!(other_adult)
+
+    CustomContent.get(Invoices::SacMembershipsMailer::MEMBERSHIP_ACTIVATED).update!(locale: :de,
+      label: "label", body: "{first-name} {profile-links}")
+
+    body = mail.body.to_s
+    expect(body.index(person_url(other_adult))).to be < body.index(person_url(person))
   end
 end
