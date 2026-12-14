@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -62,6 +62,8 @@ module Invoices
       def total_amount = (annual_fee + entry_fee + abroad_fee - discount)
 
       def positions = @positions ||= build_positions
+
+      def discount_hint = DiscountHint.new(context.config, date).to_s
 
       private
 
