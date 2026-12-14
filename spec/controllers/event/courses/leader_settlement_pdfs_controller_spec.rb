@@ -82,8 +82,9 @@ describe Event::Courses::LeaderSettlementPdfsController do
                  Delayed::Job.where("handler like '%LeaderSettlementExportJob%'").count
                }.by(1)
 
-        expect(flash[:notice]).to match(
-          /Kurskaderabrechnung wird im Hintergrund generiert und kann nach Fertigstellung auf der Jobübersicht/
+        expect(flash[:notice]).to include(
+          "Kurskaderabrechnung wird im Hintergrund generiert und kann nach Fertigstellung " \
+          'auf der Übersicht "Exporte und Aufgaben"'
         )
       end
     end
