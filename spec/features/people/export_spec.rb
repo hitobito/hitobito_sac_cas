@@ -20,7 +20,8 @@ describe "people export", :js do
     click_link("Empfänger Einzelpersonen")
 
     expect(page).to have_content(
-      /Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/
+      "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+      "auf der Übersicht \"Exporte und Aufgaben\""
     )
     expect(page).to have_css("#job-observations-link-with-badge .badge", text: 1)
   end
@@ -32,7 +33,8 @@ describe "people export", :js do
     click_link("Empfänger Familien")
 
     expect(page).to have_content(
-      /Export wird im Hintergrund gestartet und kann nach Fertigstellung auf der Jobübersicht/
+      "Export wird im Hintergrund gestartet und kann nach Fertigstellung " \
+      "auf der Übersicht \"Exporte und Aufgaben\""
     )
     expect(page).to have_css("#job-observations-link-with-badge .badge", text: 1)
   end
