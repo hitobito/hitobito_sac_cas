@@ -24,15 +24,24 @@ describe Person do
         expect(person.errors[:last_name]).to be_empty
       end
 
-      it "are required when having role from SacCas::Person::REQUIRED_FIELDS_ROLES" do
+      it "are required when changing address with role from SacCas::Person::REQUIRED_FIELDS_ROLES" do
         person = Person.create!(nickname: "dummy")
         role_class = Group::AboMagazin::Abonnent
         expect(SacCas::Person::REQUIRED_FIELDS_ROLES).to include(role_class.sti_name)
         role_class.create!(person:, group: groups(:abo_die_alpen))
+        person.street = "Musterweg"
         person.validate
 
         expect(person.errors[:first_name]).to include("muss ausgefüllt werden")
         expect(person.errors[:last_name]).to include("muss ausgefüllt werden")
+      end
+
+      it "are not validated when changing other attributes with role from REQUIRED_FIELDS_ROLES" do
+        person = Person.create!(nickname: "dummy")
+        Group::AboMagazin::Abonnent.create!(person:, group: groups(:abo_die_alpen))
+        person.sac_remark_national_office = "remark"
+
+        expect(person).to be_valid
       end
 
       it "are not required when having role other than from REQUIRED_FIELDS_ROLES" do
@@ -40,6 +49,7 @@ describe Person do
         role_class = Group::SektionsFunktionaere::Kulturbeauftragter
         expect(SacCas::Person::REQUIRED_FIELDS_ROLES).not_to include(role_class.sti_name)
         role_class.create!(person:, group: groups(:bluemlisalp_funktionaere))
+        person.street = "Musterweg"
         person.validate
 
         expect(person.errors[:first_name]).to be_empty
@@ -51,6 +61,7 @@ describe Person do
         role_class = Group::AboMagazin::Abonnent
         expect(SacCas::Person::REQUIRED_FIELDS_ROLES).to include(role_class.sti_name)
         role_class.create!(person:, group: groups(:abo_die_alpen))
+        person.street = "Musterweg"
         person.validate
 
         expect(person.errors[:first_name]).to be_empty

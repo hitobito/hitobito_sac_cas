@@ -15,6 +15,7 @@ module SacCas::Person
     *SacCas::ABONNENT_TOUREN_PORTAL_ROLES,
     *SacCas::MITGLIED_STAMMSEKTION_ROLES
   ].map(&:sti_name)
+  NAME_AND_ADDRESS_ATTRS = %w[first_name last_name company street postbox zip_code town]
   PAPER_TRAIL_PASSWORD_OVERRIDE_EVENT = :password_override
 
   prepended do # rubocop:todo Metrics/BlockLength
@@ -67,7 +68,7 @@ module SacCas::Person
       format: {with: /\A[^\n\r]*\z/}
     validates :emergency_contact_1_phone, :emergency_contact_2_phone,
       phone: true, allow_blank: true
-    with_options if: :roles_require_name_and_address?, on: [:create, :update] do
+    with_options if: :name_or_address_change_requires_validation?, on: [:create, :update] do
       validates :first_name, :last_name, presence: true, unless: :company?
       validates :zip_code, :town, presence: true
       validates_with Person::AddressValidator
@@ -264,8 +265,8 @@ module SacCas::Person
     (Invoices::Abacus::Subject::RELEVANT_ATTRIBUTES & saved_changes.keys).present?
   end
 
-  def roles_require_name_and_address?
-    roles.exists?(type: REQUIRED_FIELDS_ROLES)
+  def name_or_address_change_requires_validation?
+    (changed & NAME_AND_ADDRESS_ATTRS).any? && roles.exists?(type: REQUIRED_FIELDS_ROLES)
   end
 
   def assert_unconfirmed_email_is_valid
