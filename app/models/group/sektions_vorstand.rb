@@ -6,6 +6,8 @@
 #  https://github.com/hitobito/hitobito_sac_cas.
 
 class Group::SektionsVorstand < ::Group
+  self.static_name = true
+
   ### ROLES
   class Praesidium < ::Role
     self.permissions = [:group_read]
