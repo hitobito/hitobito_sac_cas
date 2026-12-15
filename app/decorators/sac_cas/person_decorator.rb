@@ -16,16 +16,6 @@ module SacCas::PersonDecorator
     object.roles.includes(group: :layer_group).collect(&:decorate).collect(&:for_oauth)
   end
 
-  def full_label
-    suffix = [model.birthday&.year, model.id].compact.join("; ")
-
-    to_s.tap do |label|
-      label << ", #{town}" if town?
-      label << " (#{full_name})" if company? && full_name.present?
-      label << " (#{suffix})"
-    end
-  end
-
   private
 
   def login_status_icon_options(login_status)

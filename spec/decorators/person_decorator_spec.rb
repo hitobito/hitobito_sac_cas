@@ -42,10 +42,10 @@ describe PersonDecorator do
       expect(label).to eq "Max Muster / Maxi (2014; 123)"
     end
 
-    it "ommits town if missing" do
+    it "shows full name instead of year of birth for company" do
       person.company = true
       person.company_name = "Coorp"
-      expect(label).to eq "Coorp, Zürich (Max Muster) (2014; 123)"
+      expect(label).to eq "Coorp, Zürich (Max Muster; 123)"
     end
   end
 
