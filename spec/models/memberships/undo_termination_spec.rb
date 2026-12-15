@@ -467,7 +467,7 @@ describe Memberships::UndoTermination, versioning: true do
       new_person = Person.new
       new_role = Group::SektionsNeuanmeldungenNv::Neuanmeldung.new(
         person: people(:abonnent),
-        group_id: 42,
+        group: groups(:bluemlisalp_neuanmeldungen_nv),
         beitragskategorie: "dummy"
       )
 
