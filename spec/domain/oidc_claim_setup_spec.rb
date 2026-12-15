@@ -176,19 +176,14 @@ describe OidcClaimSetup, :outside_language_scope do
     end
 
     it "includes section_commission_member key when matching role exists" do
-      # rubocop:todo Layout/LineLength
       kommissionen = Group::SektionsKommissionen.find_or_create_by(parent: groups(:bluemlisalp_funktionaere))
-      # rubocop:enable Layout/LineLength
-      group = Group::SektionsKommissionTouren.find_or_create_by(parent: kommissionen,
-        name: "Foobar")
+      group = Group::SektionsKommissionTouren.find_or_create_by(parent: kommissionen)
       create_role(group, "Mitglied")
       expect(user_groups).to include "section_commission_member"
     end
 
     it "includes huts_functionary key when matching role exists" do
-      # rubocop:todo Layout/LineLength
       clubhuetten = Group::SektionsClubhuetten.find_or_create_by(parent: groups(:bluemlisalp_funktionaere))
-      # rubocop:enable Layout/LineLength
       group = Fabricate(Group::SektionsClubhuette.sti_name, parent: clubhuetten)
       create_role(group, "Huettenwart")
       expect(user_groups).to include "huts_functionary"

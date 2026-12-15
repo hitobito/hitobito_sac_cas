@@ -6,6 +6,8 @@
 #  https://github.com/hitobito/hitobito_sac_cas.
 
 class Group::SektionsKommissionHuetten < ::Group
+  self.static_name = true
+
   ### ROLES
   class Mitglied < ::Role
     self.permissions = [:group_read]
