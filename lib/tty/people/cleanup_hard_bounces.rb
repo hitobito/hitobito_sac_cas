@@ -7,15 +7,17 @@
 
 require "csv"
 
+# rubocop:disable Rails/Output
+
 module TTY
   class People
-    # Takes a csv of hard bounced email addresses, removes the primary email of people who did not
-    # log in during the last year, switches all of them to print correspondence and writes a report
-    # with the actions taken per person.
+    # Takes a csv of bounced email addresses and switches the people to print correspondence.
+    # Hard bounces also remove the primary email. Writes a report with the actions taken per person.
     class CleanupHardBounces
       prepend TTY::Command
 
-      self.description = "Cleanup hard bounces, see hitobito/hitobito_sac_cas#2644"
+      self.description = "Cleanup hard and soft bounces, " \
+        "see hitobito/hitobito_sac_cas#2644 and hitobito/hitobito_sac_cas#2777"
 
       MODES = %w[hard soft].freeze
       INPUT_HEADERS = [:person_id, :email].freeze
@@ -69,9 +71,7 @@ module TTY
 
         correspondence_before = person.correspondence
         keep_email = keep_email_reason(person, row[:email])
-        person.email = nil if keep_email.nil?
-        person.correspondence = "print"
-        changed = person.changed?
+        changed = assign_print_correspondence(person, remove_email: keep_email.nil?)
 
         if person.save
           result(row, person, correspondence_before:,
@@ -90,6 +90,12 @@ module TTY
           correspondence_after: correspondence_before,
           status: "error",
           details: person.errors.full_messages.join("; "))
+      end
+
+      def assign_print_correspondence(person, remove_email:)
+        person.email = nil if remove_email
+        person.correspondence = "print"
+        person.changed?
       end
 
       # mirrors the conditions under which the person model transmits its changes to abacus
@@ -183,3 +189,5 @@ module TTY
     end
   end
 end
+
+# rubocop:enable Rails/Output
