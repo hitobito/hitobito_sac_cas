@@ -17,7 +17,7 @@ module TTY
 
       self.description = "Cleanup hard bounces, see hitobito/hitobito_sac_cas#2644"
 
-      INPUT_HEADERS = [:person_id, :email, :bounce_type, :bounce_reason].freeze
+      INPUT_HEADERS = [:person_id, :email].freeze
       OUTPUT_HEADERS = [
         :person_id, :email, :bounce_type, :bounce_reason, :last_sign_in_at,
         :email_removed, :correspondence_before, :correspondence_after, :status, :details
