@@ -20,7 +20,7 @@ module TTY
       MODES = %w[hard soft].freeze
       INPUT_HEADERS = [:person_id, :email].freeze
       OUTPUT_HEADERS = [
-        :person_id, :email, :bounce_type, :bounce_reason, :last_sign_in_at,
+        :person_id, :email, :mode, :last_sign_in_at,
         :email_removed, :correspondence_before, :correspondence_after, :status, :details
       ].freeze
 
@@ -77,7 +77,7 @@ module TTY
           result(row, person, correspondence_before:,
             email_removed: keep_email.nil?,
             correspondence_after: person.correspondence,
-            status: changed ? "updated" : "unchanged",
+            status: changed ? updated_status(person) : "unchanged",
             details: keep_email)
         else
           failed(row, person, correspondence_before:)
@@ -90,6 +90,12 @@ module TTY
           correspondence_after: correspondence_before,
           status: "error",
           details: person.errors.full_messages.join("; "))
+      end
+
+      # mirrors the conditions under which the person model transmits its changes to abacus
+      def updated_status(person)
+        transmitted = !person.data_quality_error? && person.abacus_transmittable?
+        transmitted ? "updated" : "not_transmitted"
       end
 
       # Returns the reason to keep the primary email, or nil if it is to be removed.
@@ -106,8 +112,7 @@ module TTY
         Result.new(
           person_id: row[:person_id],
           email: row[:email],
-          bounce_type: row[:bounce_type],
-          bounce_reason: row[:bounce_reason],
+          mode: @mode,
           last_sign_in_at: person&.last_sign_in_at&.to_fs(:db),
           **attrs
         )
@@ -173,7 +178,7 @@ module TTY
       def default_output_path
         timestamp = Time.zone.now.strftime("%Y%m%d_%H%M%S")
 
-        Rails.root.join("tmp", "cleanup_hard_bounces-#{timestamp}.csv")
+        Rails.root.join("tmp", "cleanup_#{@mode}_bounces-#{timestamp}.csv")
       end
     end
   end

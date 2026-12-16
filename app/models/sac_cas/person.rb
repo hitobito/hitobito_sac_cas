@@ -193,6 +193,10 @@ module SacCas::Person
     [emergency_contact_2_name, emergency_contact_2_phone].compact_blank.join(", ")
   end
 
+  def abacus_transmittable?
+    abacus_subject_key.present? || sac_membership_invoice? || sac_membership.abonnent_magazin?
+  end
+
   protected
 
   def after_confirmation # Devise::Models::Confirmable
@@ -258,10 +262,6 @@ module SacCas::Person
 
   def abacus_attributes_changed?
     (Invoices::Abacus::Subject::RELEVANT_ATTRIBUTES & saved_changes.keys).present?
-  end
-
-  def abacus_transmittable?
-    abacus_subject_key.present? || sac_membership_invoice? || sac_membership.abonnent_magazin?
   end
 
   def roles_require_name_and_address?

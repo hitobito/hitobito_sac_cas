@@ -68,8 +68,7 @@ describe TTY::People::CleanupHardBounces do
       expect(report_rows).to eq [{
         "person_id" => mitglied.id.to_s,
         "email" => "e.hillary@hitobito.example.com",
-        "bounce_type" => nil,
-        "bounce_reason" => nil,
+        "mode" => "hard",
         "last_sign_in_at" => 2.years.ago.to_fs(:db),
         "email_removed" => "true",
         "correspondence_before" => "digital",
@@ -101,6 +100,7 @@ describe TTY::People::CleanupHardBounces do
       expect(mitglied.reload.email).to eq "e.hillary@hitobito.example.com"
       expect(mitglied.correspondence).to eq "print"
       expect(report_rows.first).to include(
+        "mode" => "soft",
         "email_removed" => "false",
         "correspondence_after" => "print",
         "status" => "updated"
@@ -147,6 +147,16 @@ describe TTY::People::CleanupHardBounces do
       "email_removed" => "false",
       "details" => "no primary email"
     )
+  end
+
+  it "reports people that are not transmitted to abacus" do
+    admin.update_columns(correspondence: "digital")
+    write_input(input_row(admin))
+
+    run
+
+    expect(admin.reload.email).to be_nil
+    expect(report_rows.first).to include("status" => "not_transmitted", "email_removed" => "true")
   end
 
   it "reports people that do not exist" do
