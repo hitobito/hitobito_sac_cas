@@ -13,15 +13,11 @@ describe Event::ParticipationContactData do
 
   let(:attrs) {
     {
-      first_name: "Max",
-      last_name: "Muster",
       street: "Musterplatz",
       housenumber: "23",
-      email: "max.muster@example.com",
       zip_code: "8000",
       town: "Zürich",
       country: "CH",
-      birthday: "01.01.1980",
       emergency_contact_1_name: "Tina Muster",
       emergency_contact_1_phone: "+41 76 123 45 67",
       phone_number_mobile_attributes: {

@@ -48,7 +48,9 @@ describe Event::ParticipationContactDatasController do
         expect(dom).not_to have_css "#content > form"
       end
 
-      it "renders the birthday field for a non member" do
+      it "renders the birthday field for a non member without birthday" do
+        people(:admin).update_columns(birthday: nil)
+
         get :edit, params: {
           group_id: group.id,
           event_id: event.id,
@@ -70,15 +72,11 @@ describe Event::ParticipationContactDatasController do
           event_id: event.id,
           event_participation_contact_data: {
             gender: "m",
-            email: person.email,
-            first_name: person.first_name,
-            birthday: "01.01.2002",
             street: "Musterplatz",
             housenumber: "23",
             zip_code: 1234,
             town: "Zürich",
             country: "CH",
-            last_name: "NewName",
             emergency_contact_1_name: "Xanthippe #{person.last_name}",
             emergency_contact_1_phone: "+41 79 123 45 67",
             phone_number_mobile_attributes: {
@@ -92,7 +90,7 @@ describe Event::ParticipationContactDatasController do
         }
         expect(entry).to have(0).errors,
           "Should not have errors, but has: #{entry.errors.full_messages.to_sentence}"
-        expect(person.reload.last_name).to eq "NewName"
+        expect(person.reload.town).to eq "Zürich"
       end
     end
   end
@@ -128,15 +126,12 @@ describe Event::ParticipationContactDatasController do
           event_id: event.id,
           event_participation_contact_data: {
             gender: "m",
-            email: person.email,
-            first_name: person.first_name,
             birthday: "01.01.1970",
             street: "Musterplatz",
             housenumber: "23",
             zip_code: 1234,
             town: "Zürich",
             country: "CH",
-            last_name: "NewName",
             emergency_contact_1_name: "Xanthippe #{person.last_name}",
             emergency_contact_1_phone: "+41 79 123 45 67",
             phone_number_mobile_attributes: {
@@ -150,7 +145,7 @@ describe Event::ParticipationContactDatasController do
         }
         expect(entry).to have(0).errors,
           "Should not have errors, but has: #{entry.errors.full_messages.to_sentence}"
-        expect(person.reload.last_name).to eq "NewName"
+        expect(person.reload.town).to eq "Zürich"
         expect(person.birthday).to eq Date.new(2000, 1, 1)
       end
     end

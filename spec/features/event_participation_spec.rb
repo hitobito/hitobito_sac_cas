@@ -86,7 +86,7 @@ describe :event_participation, js: true do
 
   context "as a non member" do
     let(:group) { groups(:root) }
-    let(:person) { Fabricate(:person, email: "nichtmitglied@hitobito.example.com") }
+    let(:person) { Fabricate(:person, email: "nichtmitglied@hitobito.example.com", birthday: nil) }
     let(:fill_birthday) { true }
 
     it "offers the birthday field and stores the given birthday" do
