@@ -35,11 +35,11 @@ describe TTY::People::CleanupHardBounces do
     [person.id, "digital", email, person.first_name, person.last_name, "de"]
   end
 
-  def run(dry_run: false)
+  def run(mode: :hard, dry_run: false)
     output = StringIO.new
     original_stdout = $stdout
     $stdout = output
-    described_class.new.run(input_path, output_path:, dry_run:)
+    described_class.new.run(input_path, mode:, output_path:, dry_run:)
     output.string
   ensure
     $stdout = original_stdout
@@ -47,7 +47,7 @@ describe TTY::People::CleanupHardBounces do
 
   def report_rows = CSV.read(output_path, headers: true).map(&:to_h)
 
-  context "person with email" do
+  context "hard bounce" do
     before { mitglied.update_columns(last_sign_in_at: 2.years.ago, correspondence: "digital") }
 
     it "removes the email and switches correspondence to print" do
@@ -88,6 +88,30 @@ describe TTY::People::CleanupHardBounces do
       expect(mitglied.reload.email).to be_nil
       expect(report_rows.first).to include("email_removed" => "true", "status" => "updated")
     end
+  end
+
+  context "soft bounce" do
+    before { mitglied.update_columns(correspondence: "digital") }
+
+    it "keeps the email and switches correspondence to print" do
+      write_input(input_row(mitglied))
+
+      run(mode: :soft)
+
+      expect(mitglied.reload.email).to eq "e.hillary@hitobito.example.com"
+      expect(mitglied.correspondence).to eq "print"
+      expect(report_rows.first).to include(
+        "email_removed" => "false",
+        "correspondence_after" => "print",
+        "status" => "updated"
+      )
+    end
+  end
+
+  it "fails for an unknown mode" do
+    write_input(input_row(mitglied))
+
+    expect { run(mode: :medium) }.to raise_error(/Unknown mode: medium/)
   end
 
   it "keeps the email if it no longer matches the bounced one" do

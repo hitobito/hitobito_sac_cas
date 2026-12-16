@@ -17,6 +17,7 @@ module TTY
 
       self.description = "Cleanup hard bounces, see hitobito/hitobito_sac_cas#2644"
 
+      MODES = %w[hard soft].freeze
       INPUT_HEADERS = [:person_id, :email].freeze
       OUTPUT_HEADERS = [
         :person_id, :email, :bounce_type, :bounce_reason, :last_sign_in_at,
@@ -27,12 +28,14 @@ module TTY
         def to_csv_row = deconstruct
       end
 
-      def run(input_path = nil, output_path: nil, dry_run: false)
+      def run(input_path = nil, mode: nil, output_path: nil, dry_run: false)
         @input_path = input_path.presence || ask_for_input_path
+        @mode = mode.to_s.presence || ask_for_mode
+        raise "Unknown mode: #{@mode}" unless MODES.include?(@mode)
         @output_path = output_path.presence || default_output_path
 
         rows = read_input
-        puts info("Processing #{rows.size} people from #{@input_path}")
+        puts info("Processing #{rows.size} people from #{@input_path} as #{@mode} bounces")
 
         results = process(rows, dry_run:)
 
@@ -91,6 +94,7 @@ module TTY
 
       # Returns the reason to keep the primary email, or nil if it is to be removed.
       def keep_email_reason(person, bounced_email)
+        return "soft bounce" if @mode == "soft"
         return "no primary email" if person.email.blank?
 
         if bounced_email.present? && !person.email.casecmp?(bounced_email.strip)
@@ -159,6 +163,11 @@ module TTY
       def ask_for_input_path
         print "Path to the csv (#{INPUT_HEADERS.join(", ")}): "
         $stdin.gets.to_s.strip.delete_prefix('"').delete_suffix('"')
+      end
+
+      def ask_for_mode
+        print "Bounce type (#{MODES.join("/")}): "
+        $stdin.gets.to_s.strip.downcase
       end
 
       def default_output_path
