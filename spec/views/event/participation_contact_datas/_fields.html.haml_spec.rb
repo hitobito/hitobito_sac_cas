@@ -8,6 +8,7 @@ require "spec_helper"
 describe "event/participation_contact_datas/_fields.html.haml" do
   include FormatHelper
 
+  let(:person) { people(:admin) }
   let(:event) { events(:top_course) }
   let(:participation_contact_data) {
     Event::ParticipationContactData.new(event, people(:mitglied))
@@ -19,13 +20,13 @@ describe "event/participation_contact_datas/_fields.html.haml" do
 
   before do
     allow(form_builder).to receive(:fields_for).and_return([])
-    allow(view).to receive_messages(f: form_builder, entry: participation_contact_data,
-      phone_numbers: [], event: event)
+    allow(view).to receive_messages(entry: participation_contact_data, phone_numbers: [],
+      event: event)
     assign(:policy_finder, policy_finder)
   end
 
   let(:dom) {
-    render
+    render locals: {f: form_builder}
     Capybara::Node::Simple.new(@rendered)
   }
 
@@ -45,7 +46,7 @@ describe "event/participation_contact_datas/_fields.html.haml" do
 
     context "for admin" do
       let(:participation_contact_data) {
-        Event::ParticipationContactData.new(event, people(:admin))
+        Event::ParticipationContactData.new(event, person)
       }
 
       [:email, :first_name, :last_name, :birthday, :zip_code, :town, :country].each do |field|
@@ -58,6 +59,25 @@ describe "event/participation_contact_datas/_fields.html.haml" do
       it "street is rendered with required mark" do
         expect(dom).to have_css "label.required", text: "Strasse"
       end
+    end
+  end
+
+  context "profile only fields" do
+    let(:participation_contact_data) { Event::ParticipationContactData.new(event, person) }
+
+    it "renders text values for profile only fields" do
+      [:first_name, :last_name, :email, :birthday].each do |field|
+        expect(dom).not_to have_field "participation_contact_data[#{field}]"
+      end
+      expect(dom).to have_text person.first_name
+      expect(dom).to have_text person.email
+      expect(dom).to have_text "Dieser Wert kann während einer Anmeldung nicht angepasst werden."
+    end
+
+    it "renders birthday field if blank in profile" do
+      person.update_columns(birthday: nil)
+
+      expect(dom).to have_field "participation_contact_data[birthday]"
     end
   end
 
