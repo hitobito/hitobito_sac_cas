@@ -85,19 +85,15 @@ describe TTY::People::CleanupHardBounces do
     expect(report_rows.first).to include("email_removed" => "true", "status" => "updated")
   end
 
-  it "keeps the email of a person who logged in within the last year" do
+  it "removes the email of a person who logged in within the last year" do
     mitglied.update_columns(last_sign_in_at: 30.days.ago, correspondence: "digital")
     write_input([mitglied.id, mitglied.email, "hard", "mailbox full"])
 
     run
 
-    expect(mitglied.reload.email).to eq "e.hillary@hitobito.example.com"
+    expect(mitglied.reload.email).to be_nil
     expect(mitglied.correspondence).to eq "print"
-    expect(report_rows.first).to include(
-      "email_removed" => "false",
-      "status" => "updated",
-      "details" => "signed in at #{30.days.ago.to_fs(:db)}"
-    )
+    expect(report_rows.first).to include("email_removed" => "true", "status" => "updated")
   end
 
   it "keeps the email if it no longer matches the bounced one" do

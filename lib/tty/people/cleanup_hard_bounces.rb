@@ -23,9 +23,6 @@ module TTY
         :email_removed, :correspondence_before, :correspondence_after, :status, :details
       ].freeze
 
-      # people without a login since this period lose their primary email
-      INACTIVITY_PERIOD = 365.days
-
       Result = Data.define(*OUTPUT_HEADERS) do
         def to_csv_row = deconstruct
       end
@@ -97,12 +94,7 @@ module TTY
         return "no primary email" if person.email.blank?
 
         if bounced_email.present? && !person.email.casecmp?(bounced_email.strip)
-          return "primary email #{person.email} differs from bounced email"
-        end
-
-        last_sign_in_at = person.last_sign_in_at
-        if last_sign_in_at.present? && last_sign_in_at > INACTIVITY_PERIOD.ago
-          "signed in at #{last_sign_in_at.to_fs(:db)}"
+          "primary email #{person.email} differs from bounced email"
         end
       end
 
