@@ -34,7 +34,7 @@ module Wizards::Steps::Signup::Sektion
     private
 
     def assert_consent_given_with_card_application
-      return true if card_application == consent_given
+      return if consent_given || !card_application
 
       errors.add(:base, :cornercard_consent_missing)
     end

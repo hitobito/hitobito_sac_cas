@@ -33,13 +33,10 @@ describe Wizards::Steps::Signup::Sektion::CornercardFields do
       ]
     end
 
-    it "is invalid when only consent_given is checked" do
+    it "is valid when only consent_given is checked" do
       fields.consent_given = true
 
-      expect(fields).not_to be_valid
-      expect(fields.errors.full_messages).to eq [
-        "Bitte bestätige die Verarbeitung deiner Daten und die AGB, wenn du die Cornèrcard bestellen möchtest"
-      ]
+      expect(fields).to be_valid
     end
   end
 
