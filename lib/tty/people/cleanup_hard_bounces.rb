@@ -7,35 +7,37 @@
 
 require "csv"
 
+# rubocop:disable Rails/Output
+
 module TTY
   class People
-    # Takes a csv of hard bounced email addresses, removes the primary email of people who did not
-    # log in during the last year, switches all of them to print correspondence and writes a report
-    # with the actions taken per person.
+    # Takes a csv of bounced email addresses and switches the people to print correspondence.
+    # Hard bounces also remove the primary email. Writes a report with the actions taken per person.
     class CleanupHardBounces
       prepend TTY::Command
 
-      self.description = "Cleanup hard bounces, see hitobito/hitobito_sac_cas#2644"
+      self.description = "Cleanup hard and soft bounces, " \
+        "see hitobito/hitobito_sac_cas#2644 and hitobito/hitobito_sac_cas#2777"
 
-      INPUT_HEADERS = [:person_id, :email, :bounce_type, :bounce_reason].freeze
+      MODES = %w[hard soft].freeze
+      INPUT_HEADERS = [:person_id, :email].freeze
       OUTPUT_HEADERS = [
-        :person_id, :email, :bounce_type, :bounce_reason, :last_sign_in_at,
+        :person_id, :email, :mode, :last_sign_in_at,
         :email_removed, :correspondence_before, :correspondence_after, :status, :details
       ].freeze
-
-      # people without a login since this period lose their primary email
-      INACTIVITY_PERIOD = 365.days
 
       Result = Data.define(*OUTPUT_HEADERS) do
         def to_csv_row = deconstruct
       end
 
-      def run(input_path = nil, output_path: nil, dry_run: false)
+      def run(input_path = nil, mode: nil, output_path: nil, dry_run: false)
         @input_path = input_path.presence || ask_for_input_path
+        @mode = mode.to_s.presence || ask_for_mode
+        raise "Unknown mode: #{@mode}" unless MODES.include?(@mode)
         @output_path = output_path.presence || default_output_path
 
         rows = read_input
-        puts info("Processing #{rows.size} people from #{@input_path}")
+        puts info("Processing #{rows.size} people from #{@input_path} as #{@mode} bounces")
 
         results = process(rows, dry_run:)
 
@@ -69,15 +71,13 @@ module TTY
 
         correspondence_before = person.correspondence
         keep_email = keep_email_reason(person, row[:email])
-        person.email = nil if keep_email.nil?
-        person.correspondence = "print"
-        changed = person.changed?
+        changed = assign_print_correspondence(person, remove_email: keep_email.nil?)
 
         if person.save
           result(row, person, correspondence_before:,
             email_removed: keep_email.nil?,
             correspondence_after: person.correspondence,
-            status: changed ? "updated" : "unchanged",
+            status: changed ? updated_status(person) : "unchanged",
             details: keep_email)
         else
           failed(row, person, correspondence_before:)
@@ -92,17 +92,25 @@ module TTY
           details: person.errors.full_messages.join("; "))
       end
 
+      def assign_print_correspondence(person, remove_email:)
+        person.email = nil if remove_email
+        person.correspondence = "print"
+        person.changed?
+      end
+
+      # mirrors the conditions under which the person model transmits its changes to abacus
+      def updated_status(person)
+        transmitted = !person.data_quality_error? && person.abacus_transmittable?
+        transmitted ? "updated" : "not_transmitted"
+      end
+
       # Returns the reason to keep the primary email, or nil if it is to be removed.
       def keep_email_reason(person, bounced_email)
+        return "soft bounce" if @mode == "soft"
         return "no primary email" if person.email.blank?
 
         if bounced_email.present? && !person.email.casecmp?(bounced_email.strip)
-          return "primary email #{person.email} differs from bounced email"
-        end
-
-        last_sign_in_at = person.last_sign_in_at
-        if last_sign_in_at.present? && last_sign_in_at > INACTIVITY_PERIOD.ago
-          "signed in at #{last_sign_in_at.to_fs(:db)}"
+          "primary email #{person.email} differs from bounced email"
         end
       end
 
@@ -110,8 +118,7 @@ module TTY
         Result.new(
           person_id: row[:person_id],
           email: row[:email],
-          bounce_type: row[:bounce_type],
-          bounce_reason: row[:bounce_reason],
+          mode: @mode,
           last_sign_in_at: person&.last_sign_in_at&.to_fs(:db),
           **attrs
         )
@@ -169,11 +176,18 @@ module TTY
         $stdin.gets.to_s.strip.delete_prefix('"').delete_suffix('"')
       end
 
+      def ask_for_mode
+        print "Bounce type (#{MODES.join("/")}): "
+        $stdin.gets.to_s.strip.downcase
+      end
+
       def default_output_path
         timestamp = Time.zone.now.strftime("%Y%m%d_%H%M%S")
 
-        Rails.root.join("tmp", "cleanup_hard_bounces-#{timestamp}.csv")
+        Rails.root.join("tmp", "cleanup_#{@mode}_bounces-#{timestamp}.csv")
       end
     end
   end
 end
+
+# rubocop:enable Rails/Output
