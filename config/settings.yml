@@ -96,6 +96,7 @@ delayed_jobs:
 
 mailchimp:
   subscribe_managers: false
+  create_tag_segments: false
 
 people:
   people_managers:
