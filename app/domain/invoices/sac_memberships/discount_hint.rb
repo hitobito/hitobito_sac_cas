@@ -54,10 +54,16 @@ module Invoices
         end
       end
 
-      def current_discount = discounts.reverse.find { |discount| discount.date <= date }
+      def current_discount
+        return @current_discount if defined?(@current_discount)
+
+        @current_discount = discounts.reverse.find { |discount| discount.date <= date }
+      end
 
       def upcoming_discount
-        discounts.find do |discount|
+        return @upcoming_discount if defined?(@upcoming_discount)
+
+        @upcoming_discount = discounts.find do |discount|
           discount.date > date && discount.date - ANNOUNCEMENT_LEAD_TIME <= date
         end
       end
