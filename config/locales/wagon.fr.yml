@@ -2094,7 +2094,7 @@ fr:
       title: Créer un niveau de cours
 
   event/courses/leader_settlement_pdfs:
-    export_enqueued: "Le décompte des cadres de cours est généré en arrière-plan et pourra être téléchargé depuis l'aperçu des tâches une fois terminé: %{overview_link}"
+    export_enqueued: 'Kurskaderabrechnung wird im Hintergrund generiert und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
 
   event/participations:
     pending: "Une notification préalable a été établie. Celle-ci n'est pas encore définitive et doit être confirmée par l'administration du cours."
