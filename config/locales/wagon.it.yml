@@ -2092,7 +2092,7 @@ it:
       title: Creare il livello del corso
 
   event/courses/leader_settlement_pdfs:
-    export_enqueued: "Il conteggio dei quadri del corso viene generato in background e potrà essere scaricato dalla panoramica dei processi una volta completato: %{overview_link}"
+    export_enqueued: 'Kurskaderabrechnung wird im Hintergrund generiert und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
 
   event/participations:
     pending: "È stata generata una pre-iscrizione. Non è quella definitiva e deve essere confermata dall’amministrazione del corso."
