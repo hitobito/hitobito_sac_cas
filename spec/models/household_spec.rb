@@ -105,6 +105,14 @@ describe Household do
       expect(household.valid?).to eq true
     end
 
+    it "is valid when removing a member while another member has an incomplete address" do
+      add_and_save(adult, child)
+      person.update_columns(town: nil)
+      household = Household.new(Person.find(person.id)).remove(child)
+
+      expect(household.valid?).to eq(true), household.errors.full_messages.join(", ")
+    end
+
     it "is valid in destroy context with blank email" do
       person.email = nil
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -146,6 +146,15 @@ describe Person::SacRemarksController do
       end
 
       it "can manage section remarks" do
+        expect do
+          put :update, params: {group_id: group_id, person_id: person.id, id: :sac_remark_section_1,
+                                person: {sac_remark_section_1: "example"}}
+        end.to change { person.reload.sac_remark_section_1 }.from(nil).to("example")
+      end
+
+      it "can manage remarks of member with incomplete address" do
+        person.update_columns(street: nil, town: nil)
+
         expect do
           put :update, params: {group_id: group_id, person_id: person.id, id: :sac_remark_section_1,
                                 person: {sac_remark_section_1: "example"}}
