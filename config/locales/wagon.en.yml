@@ -2016,7 +2016,7 @@ en:
       title: Create course level
 
   event/courses/leader_settlement_pdfs:
-    export_enqueued: "Leader settlement report is generated in the background and can be downloaded from the job overview once complete: %{overview_link}"
+    export_enqueued: 'Kurskaderabrechnung wird im Hintergrund generiert und kann nach Fertigstellung auf der Übersicht "Exporte und Aufgaben" heruntergeladen werden: %{overview_link}'
 
   event/participations:
     pending: "Es wurde eine Voranmeldung erstellt. Diese ist noch nicht definitiv und muss von der Kursverwaltung bestätigt werden."
