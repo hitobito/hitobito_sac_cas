@@ -7,7 +7,7 @@
 
 require "spec_helper"
 
-describe "external_training model", js: true do
+describe "external_trainings", js: true do
   let(:admin) { people(:admin) }
   let(:mitglied) { people(:mitglied) }
   let(:mitglieder) { groups(:bluemlisalp_mitglieder) }
@@ -70,5 +70,17 @@ describe "external_training model", js: true do
       "Ski Leiter unmittelbar per 06.03.2024 (letztes Kursdatum)."
     select "SLK", from: "external_training_event_kind_id"
     expect(page).not_to have_css "turbo-frame p"
+  end
+
+  it "reloads qualification infos for tourenchef", js: true do
+    tourenchef = people(:tourenchef)
+    sign_in(tourenchef)
+    visit new_group_person_external_training_path(
+      group_id: groups(:bluemlisalp_ortsgruppe_ausserberg_touren_und_kurse), person_id: tourenchef
+    )
+    fill_in "Name", with: "Skikurs"
+    select "Dummy", from: "external_training_event_kind_id"
+    expect(page).to have_css "turbo-frame p", text: "Verlängert existierende Qualifikation " \
+      "Ski Leiter unmittelbar per (letztes Kursdatum)."
   end
 end
