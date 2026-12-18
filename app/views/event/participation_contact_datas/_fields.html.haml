@@ -3,12 +3,16 @@
 -#  or later. See the COPYING file at the top-level directory or at
 -#  https://github.com/hitobito/hitobito_sac_cas.
 
+= locked_contact_data_fields(f, event:)
+
 = f.labeled(:gender) do
   = field_set_tag(nil, class: 'm-0 p-0') do
     - (Person::GENDERS + ['']).each do |key|
       = f.inline_radio_button(:gender, key, f.object.salutation_label(key))
-= f.labeled_input_fields :first_name, :last_name, :email
-= f.labeled_date_field :birthday if entry.birthday_editable?
+- [:first_name, :last_name, :email].each do |a|
+  = contact_data_field(f, a, event:) { f.labeled_input_field(a) }
+- if entry.birthday_editable?
+  = contact_data_field(f, :birthday, event:) { f.labeled_date_field(:birthday) }
 = render 'contactable/address_fields', f: f
 = render 'contactable/phone_numbers_fields', f: f
 - if event.needs_emergency_contact?

@@ -45,6 +45,10 @@ module SacCas::Event::ParticipationContactData
     birthday_editable? ? super : super - [:birthday]
   end
 
+  def profile_only?(attr)
+    super && (attr.to_sym != :birthday || birthday_editable?)
+  end
+
   def mark_as_required?(attr)
     # We specify this specifically, since we want the phone number label to show the required mark
     # Adding the phone_numbers attribute to mandatory_contact_attrs doesnt work, because that also
