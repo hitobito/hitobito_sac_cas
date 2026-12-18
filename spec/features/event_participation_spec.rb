@@ -113,7 +113,7 @@ describe :event_participation, js: true do
         price: 20, price_category: 0)
     }
     let(:event) {
-      Fabricate(:sac_course, application_opening_at: 5.days.ago, groups: [group],
+      Fabricate(:sac_open_course, application_opening_at: 5.days.ago, groups: [group],
         applications_cancelable: true)
     }
 

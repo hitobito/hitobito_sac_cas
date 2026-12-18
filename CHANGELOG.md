@@ -1,5 +1,6 @@
 ## unreleased
 
+* Touren in den Status Entwurf, In Freigabe und Freigegeben sowie Kurse im Status Entwurf werden nur noch Tourenchefs, Tourenleitenden, Kommission Touren, Administration, Freigabekomitees und der Leitung des Anlasses aufgelistet und angezeigt (hitobito_sac_cas#2691)
 * In der Personensuche werden Firmen neu als `Firma AG, Zürich (Max Muster; 123)` statt `Firma AG, Zürich (Max Muster) (2014; 123)` angezeigt (hitobito_pbs#474)
 * Beim Absagen eines Kurses bleiben die Annullationsrechnungen von bereits abgemeldeten Teilnehmenden bestehen (HIT-1792 / hitobito_sac_cas#2802)
 * Personen mit der Sektionsfunktionär-Rolle "Finanzen" haben volle Berechtigung auf die Anlässe ihrer Sektion und können so Tourenrapporte zur Auszahlung freigeben (HIT-1818 / hitobito_sac_cas#2798)

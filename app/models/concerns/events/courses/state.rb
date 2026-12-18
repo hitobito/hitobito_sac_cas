@@ -35,6 +35,8 @@ module Events::Courses::State
       closed: [:ready]
     }.freeze
 
+    self.unpublished_states = %w[created]
+
     # key: current state
     # value: array of possible next states
     self.state_transition_emails_skippable = {

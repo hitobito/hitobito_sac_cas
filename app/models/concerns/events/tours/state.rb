@@ -35,6 +35,8 @@ module Events::Tours::State
       canceled: [:approved, :published, :ready]
     }.freeze
 
+    self.unpublished_states = %w[draft review approved]
+
     # Define methods to query if a tour is in the given state.
     # eg tour.canceled?
     possible_states.each do |state|
