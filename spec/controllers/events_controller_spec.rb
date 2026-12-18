@@ -107,6 +107,24 @@ describe EventsController do
         expect(assigns(:events)).to match_array(events(:section_tour))
         expect(dom).not_to have_css "th a", text: "Nummer"
       end
+
+      context "as sektion mitglied" do
+        let(:person) { people(:mitglied) }
+
+        it "does not list unpublished tour" do
+          get :index, params: params
+
+          expect(assigns(:events)).to be_empty
+        end
+
+        it "lists published tour" do
+          event.update_columns(state: :published)
+
+          get :index, params: params
+
+          expect(assigns(:events)).to match_array([event])
+        end
+      end
     end
 
     describe "GET#show" do

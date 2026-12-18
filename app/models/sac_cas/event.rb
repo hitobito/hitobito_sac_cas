@@ -78,6 +78,8 @@ module SacCas::Event
   extend ActiveSupport::Concern
 
   prepended do
+    class_attribute :unpublished_states, default: []
+
     self.manually_sendable_participant_mails = []
     self.manually_sendable_leader_mails = []
 
@@ -126,6 +128,10 @@ module SacCas::Event
 
   def tour?
     is_a?(Event::Tour)
+  end
+
+  def unpublished?
+    unpublished_states.include?(state)
   end
 
   def agenda_status # rubocop:disable Metrics/CyclomaticComplexity

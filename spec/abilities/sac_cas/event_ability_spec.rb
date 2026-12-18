@@ -248,4 +248,106 @@ describe EventAbility do
       end
     end
   end
+
+  context "unpublished events" do
+    let(:tour) { events(:section_tour) }
+    let(:course) { events(:top_course) }
+
+    def create_role(type, group)
+      type.create!(group: groups(group), person:)
+    end
+
+    it "may not show unpublished tour as sektion mitglied" do
+      expect(Ability.new(people(:mitglied))).not_to be_able_to(:show, tour)
+    end
+
+    it "may show published tour as sektion mitglied" do
+      tour.update_columns(state: :published)
+
+      expect(Ability.new(people(:mitglied))).to be_able_to(:show, tour)
+    end
+
+    %w[draft review approved].each do |state|
+      it "may not show #{state} tour as sektion mitglied" do
+        tour.update_columns(state:)
+
+        expect(Ability.new(people(:mitglied))).not_to be_able_to(:show, tour)
+      end
+    end
+
+    it "may not show unpublished tour as tourenleiter of other sektion" do
+      create_role(Group::SektionsTourenUndKurse::TourenleiterOhneQualifikation,
+        :matterhorn_touren_und_kurse)
+
+      expect(ability).not_to be_able_to(:show, tour)
+    end
+
+    {
+      Group::SektionsTourenUndKurse::Tourenchef => :bluemlisalp_touren_und_kurse,
+      Group::SektionsTourenUndKurse::TourenleiterOhneQualifikation => :bluemlisalp_touren_und_kurse,
+      Group::SektionsFunktionaere::Administration => :bluemlisalp_funktionaere,
+      Group::SektionsFunktionaere::AdministrationReadOnly => :bluemlisalp_funktionaere,
+      Group::SektionsKommissionTouren::Mitglied => :bluemlisalp_kommission_touren,
+      Group::SektionsKommissionTouren::Praesidium => :bluemlisalp_kommission_touren,
+      Group::FreigabeKomitee::Pruefer => :bluemlisalp_freigabekomitee,
+      Group::Geschaeftsstelle::MitarbeiterLesend => :geschaeftsstelle
+    }.each do |role_type, group|
+      it "may show unpublished tour as #{role_type.sti_name}" do
+        create_role(role_type, group)
+
+        expect(ability).to be_able_to(:show, tour)
+      end
+    end
+
+    it "may show unpublished tour as event leader" do
+      participation = Event::Participation.create!(person:, event: tour)
+      Fabricate(Event::Role::Leader.sti_name, participation:)
+
+      expect(ability).to be_able_to(:show, tour)
+    end
+
+    context "of ortsgruppe without global visibility" do
+      before do
+        tour.update!(groups: [groups(:bluemlisalp_ortsgruppe_ausserberg)])
+        tour.update_columns(globally_visible: false)
+      end
+
+      it "may show as sektion pruefer assigned to tour" do
+        create_role(Group::FreigabeKomitee::Pruefer, :bluemlisalp_freigabekomitee)
+
+        expect(ability).to be_able_to(:show, tour)
+      end
+
+      it "may not show as sektion pruefer not assigned to tour" do
+        create_role(Group::FreigabeKomitee::Pruefer, :bluemlisalp_freigabekomitee)
+        groups(:bluemlisalp_freigabekomitee).event_approval_commission_responsibilities.destroy_all
+
+        expect(ability).not_to be_able_to(:show, tour)
+      end
+    end
+
+    it "may not show created course as sektion mitglied" do
+      course.update_columns(state: :created)
+
+      expect(Ability.new(people(:mitglied))).not_to be_able_to(:show, course)
+    end
+
+    it "may show published course as sektion mitglied" do
+      expect(Ability.new(people(:mitglied))).to be_able_to(:show, course)
+    end
+
+    it "may show created course as geschaeftsstelle mitarbeiter lesend" do
+      course.update_columns(state: :created)
+      create_role(Group::Geschaeftsstelle::MitarbeiterLesend, :geschaeftsstelle)
+
+      expect(ability).to be_able_to(:show, course)
+    end
+
+    it "may not show created course as course leader" do
+      course.update_columns(state: :created)
+      Fabricate(Event::Course::Role::Leader.sti_name, participation:)
+
+      expect(ability).not_to be_able_to(:show, course)
+    end
+  end
 end

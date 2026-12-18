@@ -11,6 +11,8 @@ module SacCas::EventAbility
 
   prepended do # rubocop:todo Metrics/BlockLength
     on(Event) do # rubocop:todo Metrics/BlockLength
+      general(:show).if_published_or_privileged
+
       permission(:any)
         .may(:manage_attachments, :index_full_participations)
         .for_participations_full_events
@@ -49,11 +51,16 @@ module SacCas::EventAbility
         .in_tourenleiter_sektion_for_own
     end
 
+    on(Event::Course) do
+      general(:show).if_published_or_privileged
+    end
+
     on(Event::Tour) do
       class_side(:list_available).everybody
+      general(:show).if_published_or_privileged
 
       permission(:any)
-        .may(:update)
+        .may(:show, :update)
         .for_assigned_freigabe_komitee
 
       permission(:any)
@@ -63,13 +70,36 @@ module SacCas::EventAbility
   end
 
   def for_assigned_freigabe_komitee
-    user.roles
-      .where(type: Group::FreigabeKomitee::Pruefer.sti_name)
-      .where(group_id: assigned_freigabe_komitee_ids)
-      .exists?
+    pruefer_group_ids = pruefer_roles.map(&:group_id)
+    pruefer_group_ids.present? && assigned_freigabe_komitee_ids.intersect?(pruefer_group_ids)
+  end
+
+  def if_published_or_privileged
+    !event.unpublished? ||
+      for_leaded_events ||
+      in_same_layer_with_events_full ||
+      in_same_layer_or_below_as_admin_or_pruefer
   end
 
   private
+
+  def in_same_layer_with_events_full
+    layer_ids = user_context.permission_layer_ids(:layer_events_full) +
+      user_context.permission_layer_ids(:layer_created_events_full)
+    contains_any?(layer_ids, event.groups.map(&:layer_group_id))
+  end
+
+  def in_same_layer_or_below_as_admin_or_pruefer
+    layer_ids = user_context.permission_layer_ids(:layer_and_below_full) +
+      user_context.permission_layer_ids(:layer_and_below_read) +
+      pruefer_roles.map { |role| role.group.layer_group_id }
+    layer_ids.present? &&
+      contains_any?(layer_ids, event.groups.flat_map(&:layer_hierarchy).map(&:id))
+  end
+
+  def pruefer_roles
+    user.roles.select { |role| role.is_a?(Group::FreigabeKomitee::Pruefer) }
+  end
 
   def assigned_freigabe_komitee_ids
     Event::ApprovalCommissionResponsibility

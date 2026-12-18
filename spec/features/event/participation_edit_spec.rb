@@ -108,6 +108,7 @@ describe "participation edit page", :js do
 
   context "edit her own participation" do
     let(:person) { people(:mitglied) }
+    let(:event) { Fabricate(:sac_open_course) }
 
     it "does not show price field" do
       visit participation_path

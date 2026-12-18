@@ -143,8 +143,8 @@ module HitobitoSacCas
       Role::Types::PermissionImplicationsForGroups[:layer_mitglieder_full] =
         {group_and_below_full: Group::SektionsMitglieder}
 
-      AbilityDsl::UserContext::GROUP_PERMISSIONS << :layer_events_full
-      AbilityDsl::UserContext::LAYER_PERMISSIONS << :layer_events_full
+      AbilityDsl::UserContext::GROUP_PERMISSIONS << :layer_events_full << :layer_created_events_full
+      AbilityDsl::UserContext::LAYER_PERMISSIONS << :layer_events_full << :layer_created_events_full
 
       Ability.store.register CostCenterAbility
       Ability.store.register CostUnitAbility
@@ -176,6 +176,7 @@ module HitobitoSacCas
       MailingListAbility.prepend SacCas::MailingListAbility
       PersonAbility.prepend SacCas::PersonAbility
       PersonReadables.prepend SacCas::PersonReadables
+      EventReadables.prepend SacCas::EventReadables
       Person::AddRequestAbility.prepend SacCas::Person::AddRequestAbility
       QualificationAbility.include SacCas::QualificationAbility
       RoleAbility.prepend SacCas::RoleAbility
@@ -214,6 +215,7 @@ module HitobitoSacCas
         Events::Filter::AgendaStatus <<
         Events::Filter::AgendaType
       Events::Filter::FullText.prepend(SacCas::Events::Filter::FullText)
+      Events::Filter::CourseList.prepend(SacCas::Events::Filter::CourseList)
       Events::Filter::Leader.include(SacCas::Events::Filter::Leader)
       SearchStrategies::PersonSearch.prepend SacCas::SearchStrategies::PersonSearch
       SearchStrategies::EventSearch.prepend SacCas::SearchStrategies::EventSearch
