@@ -1,5 +1,6 @@
 ## unreleased
 
+* Tags werden nur noch an Mailchimp übertragen, wenn derselbe Tag bereits in Mailchimp besteht. Hitobito erstellt und löscht keine Tags in Mailchimp mehr. Ungewollte Tags müssen einmalig manuell in Mailchimp entfernt werden (HIT-1764 / hitobito_sac_cas#2805)
 * Touren in den Status Entwurf, In Freigabe und Freigegeben sowie Kurse im Status Entwurf werden nur noch Tourenchefs, Tourenleitenden, Kommission Touren, Administration, Freigabekomitees und der Leitung des Anlasses aufgelistet und angezeigt (hitobito_sac_cas#2691)
 * In der Personensuche werden Firmen neu als `Firma AG, Zürich (Max Muster; 123)` statt `Firma AG, Zürich (Max Muster) (2014; 123)` angezeigt (hitobito_pbs#474)
 * Beim Absagen eines Kurses bleiben die Annullationsrechnungen von bereits abgemeldeten Teilnehmenden bestehen (HIT-1792 / hitobito_sac_cas#2802)
