@@ -35,7 +35,7 @@
             %span
               = t('global.currency')
           .col-xl-1
-            = link_to(ta(:remove), "javascript:void(0)", class: "remove_nested_fields", data: { action: "nested-form#remove" })
+            = link_to(ta(:remove), "#", class: "remove_nested_fields", data: { action: "nested-form#remove" })
 
         = ff.hidden_field :id
         = ff.hidden_field :_destroy
@@ -46,7 +46,7 @@
 
   .controls.mt-2
     .row
-      .col-xl-2.mb-2= link_to t("global.associations.add"), "javascript:void(0)", data: {action: "nested-form#add"}
+      .col-xl-2.mb-2= link_to t("global.associations.add"), "#", data: {action: "nested-form#add"}
       .col-xl-8.text-xl-end.fw-bold= Event::Cost.human_attribute_name(:total)
       .col-xl-1.text-xl-end.fw-bold
         %span{id: "#{cost_type}_total", data: {field_addition_target: "result"}}
@@ -75,7 +75,7 @@
                 = '0.00'
               %span= t('global.currency')
             .col-xl-1
-              = link_to(ta(:remove), "javascript:void(0)", class: "remove_nested_fields", data: { action: "nested-form#remove" })
+              = link_to(ta(:remove), "#", class: "remove_nested_fields", data: { action: "nested-form#remove" })
           = ff.hidden_field :id
           = ff.hidden_field :_destroy
 

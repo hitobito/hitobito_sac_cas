@@ -10,18 +10,15 @@ module SacCas::ApplicationController
 
   prepended do
     layout "with_google_tag_manager"
-    before_action :allow_google_tag_manager_scripts
+
+    content_security_policy do |policy|
+      if Settings.google_tag_manager&.key
+        policy.script_src(*policy.script_src, "https://www.googletagmanager.com")
+      end
+    end
   end
 
   private
-
-  def allow_google_tag_manager_scripts
-    return unless Settings.google_tag_manager&.key
-
-    policy = request.content_security_policy
-    policy.script_src(*policy.script_src, "https://www.googletagmanager.com")
-    request.content_security_policy = policy
-  end
 
   def fetch_person
     return super unless current_person.backoffice?

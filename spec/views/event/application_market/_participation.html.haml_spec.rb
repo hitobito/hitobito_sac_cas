@@ -9,7 +9,7 @@ describe "event/application_market/_participant.html.haml" do
   let(:event) { events(:top_course).decorate }
   let(:group) { event.groups.first.decorate }
   let(:participation) { event_participations(:top_mitglied) }
-  let(:on_click_selector) { "a[onclick]" }
+  let(:confirm_link_selector) { "a[href*='participant/confirm']" }
 
   subject(:dom) { Capybara::Node::Simple.new(render(locals: {p: participation.decorate})) }
 
@@ -19,11 +19,11 @@ describe "event/application_market/_participant.html.haml" do
   end
 
   it "renders participant link" do
-    expect(dom).to have_css on_click_selector
+    expect(dom).to have_css confirm_link_selector
   end
 
   it "hides participant link if event is canceled" do
     event.update_column(:state, :canceled)
-    expect(dom).not_to have_css on_click_selector
+    expect(dom).not_to have_css confirm_link_selector
   end
 end
