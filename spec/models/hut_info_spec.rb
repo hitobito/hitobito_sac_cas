@@ -20,8 +20,7 @@ describe HutInfo do
 
   describe "validations" do
     it "accepts valid coordinates" do
-      hut_info.attributes = {lv95_x: 2_600_000, lv95_y: 1_200_000, lv03_x: 600_000,
-                             lv03_y: 200_000, wgs84_lat: 46.54321, wgs84_long: 7.12345}
+      hut_info.attributes = {lv95_x: 2_600_000, lv95_y: 1_200_000}
 
       expect(hut_info).to be_valid
     end
@@ -81,6 +80,26 @@ describe HutInfo do
 
       new_info.valid?
       expect(new_info.errors).not_to include(:hut_offerings)
+    end
+  end
+
+  describe "coordinates" do
+    it "derives lv03 and wgs84 from lv95" do
+      hut_info.update!(lv95_x: 2_700_000, lv95_y: 1_100_000)
+
+      expect(hut_info.reload).to have_attributes(
+        lv03_x: 700_000, lv03_y: 100_000,
+        wgs84_lat: BigDecimal("46.04413"), wgs84_long: BigDecimal("8.73050")
+      )
+    end
+
+    it "clears lv03 and wgs84 when lv95 is removed" do
+      hut_info.update!(lv95_x: 2_700_000, lv95_y: 1_100_000)
+      hut_info.update!(lv95_x: nil)
+
+      expect(hut_info.reload).to have_attributes(
+        lv03_x: nil, lv03_y: nil, wgs84_lat: nil, wgs84_long: nil
+      )
     end
   end
 

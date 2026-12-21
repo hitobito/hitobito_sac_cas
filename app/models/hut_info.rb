@@ -87,6 +87,7 @@ class HutInfo < ActiveRecord::Base
   i18n_enum :region, REGIONS
 
   before_validation :build_openings, on: :create
+  before_validation :derive_coordinates_from_lv95, if: -> { lv95_x_changed? || lv95_y_changed? }
 
   validates_by_schema
   validates :lv95_x, inclusion: {in: 2_000_000..2_999_999}, allow_nil: true
@@ -103,6 +104,16 @@ class HutInfo < ActiveRecord::Base
   def build_openings
     build_opening_attended unless opening_attended
     build_opening_shelter unless opening_shelter
+  end
+
+  def derive_coordinates_from_lv95
+    if lv95_x && lv95_y
+      coordinates = SwissCoordinates.new(lv95_x, lv95_y)
+      self.lv03_x, self.lv03_y = coordinates.lv03
+      self.wgs84_lat, self.wgs84_long = coordinates.wgs84
+    else
+      self.lv03_x = self.lv03_y = self.wgs84_lat = self.wgs84_long = nil
+    end
   end
 
   def assert_only_child_offerings
