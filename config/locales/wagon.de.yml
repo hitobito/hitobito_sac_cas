@@ -665,7 +665,7 @@ de:
         key: Technischer Schlüssel
         order: Sortierschlüssel
         parent_id: Kategorie
-        children: Werte
+        children: Angebote
         updated_at: Geändert
         deleted_at: Gelöscht
       person:

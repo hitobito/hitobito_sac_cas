@@ -159,6 +159,7 @@ module HitobitoSacCas
       Ability.store.register Event::TraitAbility
       Ability.store.register ExternalInvoiceAbility
       Ability.store.register ExternalTrainingAbility
+      Ability.store.register HutOfferingAbility
       Ability.store.register Memberships::JoinZusatzsektionAbility
       Ability.store.register Memberships::SwitchStammsektionAbility
       Ability.store.register Memberships::UndoTerminationAbility
@@ -285,8 +286,10 @@ module HitobitoSacCas
         end
       )
 
-      NavigationHelper::ADMIN_GROUPS[:main][:items] <<
-        NavigationHelper::Item.new(model: SectionOffering, path: :section_offerings_path)
+      NavigationHelper::ADMIN_GROUPS[:main][:items] += [
+        NavigationHelper::Item.new(model: SectionOffering, path: :section_offerings_path),
+        NavigationHelper::Item.new(model: HutOffering, path: :hut_offerings_path)
+      ]
 
       NavigationHelper::ADMIN_GROUPS[:events][:items] += [
         NavigationHelper::Item.new(model: Event::Level, path: :event_levels_path),
