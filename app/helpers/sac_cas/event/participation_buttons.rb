@@ -39,8 +39,8 @@ module SacCas::Event::ParticipationButtons
     action_button(t(".summon_button"),
       nil,
       :tag,
-      onclick: "event.preventDefault();
-                $('#email-confirmation-modal').modal('show');")
+      type: :button,
+      data: {bs_toggle: "modal", bs_target: "#email-confirmation-modal"})
   end
 
   def build_assign_button

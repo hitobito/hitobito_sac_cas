@@ -56,7 +56,7 @@ class Dropdown::SacCasExports < Dropdown::Base
   end
 
   def add_item_with_popover(label, content)
-    add_item(label, "javascript:void(0)",
+    add_item(label, "#",
       "data-bs-toggle": "popover",
       "data-anchor": "##{id}",
       "data-bs-title": label,

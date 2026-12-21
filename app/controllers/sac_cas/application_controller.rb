@@ -10,6 +10,12 @@ module SacCas::ApplicationController
 
   prepended do
     layout "with_google_tag_manager"
+
+    content_security_policy do |policy|
+      if Settings.google_tag_manager&.key
+        policy.script_src(*policy.script_src, "https://www.googletagmanager.com")
+      end
+    end
   end
 
   private

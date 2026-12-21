@@ -11,4 +11,9 @@ module ExternalInvoiceHelper
       :create_abo_magazin_invoice, person
     )
   end
+
+  def abo_magazin_invoice_issued_at(role)
+    issued_at = role.is_a?(Group::AboMagazin::Neuanmeldung) ? role.start_on : role.end_on&.next_day
+    l(issued_at || Date.current)
+  end
 end

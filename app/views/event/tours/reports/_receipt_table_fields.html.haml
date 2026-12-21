@@ -24,7 +24,7 @@
             - else
               = ff.file_field :file, class: "form-control form-control-sm"
           .col-xl-1
-            = link_to(ta(:remove), "javascript:void(0)", class: "remove_nested_fields", data: {action: "nested-form#remove"})
+            = link_to(ta(:remove), "#", class: "remove_nested_fields", data: {action: "nested-form#remove"})
 
         %hr.m-0
 
@@ -34,7 +34,7 @@
     %div{data: {nested_form_target: "target"}}
 
   .controls.mt-2
-    = link_to t("global.associations.add"), "javascript:void(0)", data: {action: "nested-form#add"}
+    = link_to t("global.associations.add"), "#", data: {action: "nested-form#add"}
 
     %template{data: {nested_form_target: "template"}}
       .fields{data: {new_record: true}}
@@ -47,7 +47,7 @@
               .d-xl-none.muted= Event::CostReceipt.human_attribute_name(:file)
               = ff.file_field :file, class: "form-control form-control-sm"
             .col-xl-1
-              = link_to(ta(:remove), "javascript:void(0)", class: "remove_nested_fields", data: {action: "nested-form#remove"})
+              = link_to(ta(:remove), "#", class: "remove_nested_fields", data: {action: "nested-form#remove"})
           = ff.hidden_field :id
           = ff.hidden_field :_destroy
 
