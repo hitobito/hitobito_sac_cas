@@ -18,6 +18,7 @@ describe Event::ParticipationContactData do
       zip_code: "8000",
       town: "Zürich",
       country: "CH",
+      birthday: "01.01.1980",
       emergency_contact_1_name: "Tina Muster",
       emergency_contact_1_phone: "+41 76 123 45 67",
       phone_number_mobile_attributes: {

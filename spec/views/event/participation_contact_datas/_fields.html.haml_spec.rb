@@ -44,12 +44,12 @@ describe "event/participation_contact_datas/_fields.html.haml" do
       end
     end
 
-    context "for admin without stored profile values" do
+    context "for admin without stored name" do
       let(:participation_contact_data) {
         Event::ParticipationContactData.new(event, person)
       }
 
-      before { person.update_columns(first_name: nil, last_name: nil, birthday: nil) }
+      before { person.update_columns(first_name: nil, last_name: nil) }
 
       [:first_name, :last_name, :birthday].each do |field|
         it "#{field} is rendered with required mark" do
@@ -63,33 +63,13 @@ describe "event/participation_contact_datas/_fields.html.haml" do
   context "profile only fields" do
     let(:participation_contact_data) { Event::ParticipationContactData.new(event, person) }
 
-    it "renders stored values read-only at the top" do
-      [:first_name, :last_name, :email, :birthday].each do |field|
+    it "renders stored values read only at the top" do
+      [:first_name, :last_name, :email].each do |field|
         expect(dom).not_to have_field "participation_contact_data[#{field}]"
-        expect(dom).not_to have_css "label.required",
-          text: participation_contact_data.class.human_attribute_name(field)
       end
       expect(dom).to have_css "dd", text: person.first_name
       expect(dom).to have_css "dd", text: person.email
-      expect(dom).to have_text "Diese Angaben können nur auf der Profilseite geändert werden."
-    end
-
-    it "renders birthday field if blank in profile" do
-      person.update_columns(birthday: nil)
-
-      expect(dom).to have_field "participation_contact_data[birthday]"
-    end
-
-    context "for mitglied" do
-      let(:participation_contact_data) {
-        Event::ParticipationContactData.new(event, people(:mitglied))
-      }
-
-      it "renders name and email read-only but not the birthday" do
-        expect(dom).to have_css "dd", text: people(:mitglied).first_name
-        expect(dom).not_to have_css "dt", text: "Geburtsdatum"
-        expect(dom).not_to have_field "participation_contact_data[birthday]"
-      end
+      expect(dom).to have_text "Diese Angaben können nicht während einer Anmeldung angepasst werden."
     end
   end
 

@@ -48,9 +48,7 @@ describe Event::ParticipationContactDatasController do
         expect(dom).not_to have_css "#content > form"
       end
 
-      it "renders the birthday field for a non member without birthday" do
-        people(:admin).update_columns(birthday: nil)
-
+      it "renders the birthday field for a non member" do
         get :edit, params: {
           group_id: group.id,
           event_id: event.id,
@@ -72,6 +70,7 @@ describe Event::ParticipationContactDatasController do
           event_id: event.id,
           event_participation_contact_data: {
             gender: "m",
+            birthday: "01.01.2002",
             street: "Musterplatz",
             housenumber: "23",
             zip_code: 1234,

@@ -10,6 +10,8 @@ require "spec_helper"
 describe "Event Signup", :js do
   let(:admin) { people(:admin) }
   let(:root) { groups(:root) }
+  # SAC members cannot change their birthday, so the field is not rendered for them
+  let(:fill_birthday) { true }
 
   before { sign_in(admin) }
 
@@ -17,6 +19,7 @@ describe "Event Signup", :js do
     choose "männlich"
     fill_in "event_participation_contact_data_street", with: "Musterplatz"
     fill_in "event_participation_contact_data_housenumber", with: "42"
+    fill_in "Geburtsdatum", with: "01.01.1980" if fill_birthday
     fill_in "Mobil",
       with: "+41 79 123 45 56"
     fill_in "event_participation_contact_data_zip_code", with: "40202"
@@ -47,6 +50,7 @@ describe "Event Signup", :js do
       expect(admin.zip_code).to eq "40202"
       expect(admin.town).to eq "Zürich"
       expect(admin.country).to eq "US"
+      expect(admin.birthday).to eq Date.new(1980, 1, 1)
       expect(admin.phone_numbers).to have(1).item
       expect(admin.phone_numbers.first.number).to eq "+41 79 123 45 56"
       expect(admin.phone_numbers.first.category.key).to eq "mobile"
@@ -86,6 +90,8 @@ describe "Event Signup", :js do
     end
 
     context "with role Mitglied" do
+      let(:fill_birthday) { false }
+
       before do
         Fabricate(Group::SektionsMitglieder::Mitglied.sti_name,
           group: groups(:bluemlisalp_mitglieder), person: admin)
