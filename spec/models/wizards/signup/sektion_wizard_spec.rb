@@ -275,9 +275,9 @@ describe Wizards::Signup::SektionWizard do
       after { Settings.cornercard.config = nil }
 
       it "creates CornercardUpload for main person when ordered" do
-        required_attrs[:cornercard_fields] = {card_application: true, consent_given: true}
+        required_attrs[:cornercard_fields] = {card_application: true, consent_given: true, nationality: "DE"}
         expect { wizard.save! }.to change { CornercardUpload.count }.by(1)
-        expect(max.cornercard_upload).to be_present
+        expect(max.cornercard_upload.nationality).to eq "DE"
       end
 
       it "does not create CornercardUpload when not ordered" do

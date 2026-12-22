@@ -26,8 +26,17 @@
       = form.check_box :card_application, class: "form-check-input"
       = t('.card_application_label')
 
-    - data_link = link_to(t('.data_processing_link_text'), form.object.data_processing_url, target: :_blank)
-    - agb_link = link_to(t('.agb_link_text'), form.object.agb_url, target: :_blank)
-    = form.label(:consent_given, class: 'd-block mt-2 checkbox form-check-label') do
-      = form.check_box :consent_given, class: "form-check-input"
-      = t('.consent_label', data_processing_link: data_link, agb_link: agb_link).html_safe
+  %div{data: { controller: 'field-visibility',
+               "field-visibility-observed-field-id-value": form.field_id(:card_application),
+               "field-visibility-show-when-value": "1",
+               "field-visibility-clear-container-inputs-on-hide-value": "true" }}
+    .align-with-form.mt-2{class: ("hidden" unless form.object.card_application), data: { 'field-visibility-target': 'container' }}
+      .row.mb-2
+        = form.label(:nationality, class: "col-form-label col-3 required")
+        .labeled.col-9= form.country_field(:nationality)
+
+      = form.label(:consent_given, class: 'd-block mt-2 checkbox form-check-label') do
+        = form.check_box :consent_given, class: "form-check-input"
+        - data_link = link_to(t('.data_processing_link_text'), form.object.data_processing_url, target: :_blank)
+        - agb_link = link_to(t('.agb_link_text'), form.object.agb_url, target: :_blank)
+        = t('.consent_label', data_processing_link: data_link, agb_link: agb_link).html_safe

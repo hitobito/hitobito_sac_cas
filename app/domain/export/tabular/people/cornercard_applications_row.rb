@@ -19,5 +19,21 @@ module Export::Tabular::People
     def mobile
       entry.phone_number_mobile&.number
     end
+
+    def country
+      entry.country.presence || Countries.default.upcase
+    end
+
+    def language
+      entry.language.first.upcase
+    end
+
+    def nationality
+      upload.nationality
+    end
+
+    private
+
+    attr_reader :upload
   end
 end

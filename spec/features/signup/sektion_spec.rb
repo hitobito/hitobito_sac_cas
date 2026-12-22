@@ -78,6 +78,18 @@ describe "signup/sektion", :js do
     click_button "Weiter"
   end
 
+  def visit_family_step
+    visit group_self_registration_path(group_id: group, step: 2, wizards_signup_sektion_wizard: {
+      main_email_field: {email: "max.muster@hitobito.example.com"},
+      person_fields: {
+        gender: "m", first_name: "Max", last_name: "Muster", birthday: "01.01.1980",
+        street: "Musterplatz", housenumber: "42", zip_code: "40202", town: "Zürich",
+        country: "US", phone_number: "+41 79 123 45 56"
+      }
+    })
+    assert_step "Familienmitglieder"
+  end
+
   def complete_household_form
     assert_step "Familienmitglieder"
     click_link "Weiteres Familienmitglied hinzufügen"
@@ -112,10 +124,16 @@ describe "signup/sektion", :js do
   def complete_cornercard_step(apply: false)
     if apply
       check "Ich möchte meinen Mitgliedervorteil nutzen und die kostenlose SAC Cornèrcard beantragen."
+      select_nationality("Schweden")
       check "Ich stimme der Verarbeitung meiner Daten zu und habe die Allgemeinen " \
         "Geschäftsbedingungen gelesen und akzeptiere diese."
     end
     click_button "Weiter", match: :first
+  end
+
+  def select_nationality(country)
+    find(:label, "Nationalität").click
+    find(:option, text: country).click
   end
 
   def format_date(time_or_date)
@@ -234,21 +252,16 @@ describe "signup/sektion", :js do
       expect(find_field("Vorname")[:class]).to match(/\bis-invalid\b/)
       expect(find_field("Nachname")[:class]).to match(/\bis-invalid\b/)
       expect(find_field("Geburtsdatum")[:class]).to match(/\bis-invalid\b/)
-      # rubocop:todo Layout/LineLength
       expect(find("#wizards_signup_sektion_wizard_person_fields_street")[:class]).to match(/\bis-invalid\b/)
-      # rubocop:enable Layout/LineLength
       expect(find_field("PLZ/Ort")[:class]).to match(/\bis-invalid\b/)
-      # rubocop:todo Layout/LineLength
       expect(find("#wizards_signup_sektion_wizard_person_fields_town")[:class]).to match(/\bis-invalid\b/)
-      # rubocop:enable Layout/LineLength
       expect(find_field("Telefon")[:class]).to match(/\bis-invalid\b/)
     end
   end
 
   describe "household" do
     before do
-      visit group_self_registration_path(group_id: group)
-      complete_main_person_form
+      visit_family_step
       expect(page).to have_content "Indem du weitere Personen hinzufügst, wählst du eine"
     end
 
@@ -575,8 +588,7 @@ describe "signup/sektion", :js do
     end
 
     it "clears household members when changing main person birthday too young" do
-      visit group_self_registration_path(group_id: group)
-      complete_main_person_form
+      visit_family_step
 
       click_link "Weiteres Familienmitglied hinzufügen"
       within "#members_fields .fields:first-child" do
@@ -608,8 +620,7 @@ describe "signup/sektion", :js do
     let(:root) { groups(:root) }
 
     before do
-      visit group_self_registration_path(group_id: group)
-      complete_main_person_form
+      visit_family_step
       click_button "Weiter als Einzelmitglied"
     end
 
@@ -645,8 +656,7 @@ describe "signup/sektion", :js do
 
   describe "cornercard" do
     before do
-      visit group_self_registration_path(group_id: group)
-      complete_main_person_form
+      visit_family_step
       click_button "Weiter als Einzelmitglied"
       click_button "Weiter"
     end
@@ -661,7 +671,31 @@ describe "signup/sektion", :js do
         complete_last_page
       end.to change { CornercardUpload.count }.by(1)
 
-      expect(person.cornercard_upload).to be_present
+      expect(person.cornercard_upload.nationality).to eq "SE"
+    end
+
+    it "shows nationality only when applying and requires it to continue" do
+      card_label = "Ich möchte meinen Mitgliedervorteil nutzen und die kostenlose SAC Cornèrcard beantragen."
+      expect(page).to have_unchecked_field(card_label)
+      expect(page).to have_no_css("label", text: "Nationalität")
+
+      check card_label
+      expect(page).to have_css("label", text: "Nationalität")
+
+      uncheck card_label
+      expect(page).to have_no_css("label", text: "Nationalität")
+
+      check card_label
+      check "Ich stimme der Verarbeitung meiner Daten zu und habe die Allgemeinen " \
+        "Geschäftsbedingungen gelesen und akzeptiere diese."
+      click_button "Weiter", match: :first
+
+      expect_validation_error("Nationalität muss ausgefüllt werden")
+      expect(page).to have_css("label", text: "Nationalität")
+
+      select_nationality("Schweden")
+      click_button "Weiter", match: :first
+      assert_step "Zusammenfassung"
     end
 
     it "does not create cornercard upload when skipping" do
@@ -682,8 +716,7 @@ describe "signup/sektion", :js do
         filename: "logo.png",
         content_type: "image/png").signed_id
       group.layer_group.update!(privacy_policy: image)
-      visit group_self_registration_path(group_id: group)
-      complete_main_person_form
+      visit_family_step
       click_button "Weiter als Einzelmitglied"
       click_button "Weiter"
 
@@ -712,8 +745,7 @@ describe "signup/sektion", :js do
 
   describe "document links" do
     it "should open privacy policy in new tab" do
-      visit group_self_registration_path(group_id: group)
-      complete_main_person_form
+      visit_family_step
       click_button "Weiter als Einzelmitglied"
 
       expect(page).to have_link("Statuten", target: "_blank")
@@ -724,8 +756,7 @@ describe "signup/sektion", :js do
 
   describe "summary page" do
     before do
-      visit group_self_registration_path(group_id: group)
-      complete_main_person_form
+      visit_family_step
     end
 
     it "should display person and entry fee card" do
@@ -775,8 +806,7 @@ describe "signup/sektion", :js do
   describe "wizard stepping navigation" do
     context "for family registration" do
       it "can go back and forth" do
-        visit group_self_registration_path(group_id: group)
-        complete_main_person_form
+        visit_family_step
         complete_household_form
         assert_step "Zusatzdaten"
 
@@ -807,8 +837,7 @@ describe "signup/sektion", :js do
 
     context "for single person registration" do
       before do
-        visit group_self_registration_path(group_id: group)
-        complete_main_person_form
+        visit_family_step
         click_button "Weiter als Einzelmitglied"
         assert_step "Zusatzdaten"
       end
