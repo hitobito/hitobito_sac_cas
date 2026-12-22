@@ -23,4 +23,23 @@ namespace :migrations do
       puts Migrations::RoundExternalTrainingDays.new.list_active_qualifications
     end
   end
+
+  namespace :attach_external_trainings_to_qualifications do
+    desc "Attach external trainings to time-limited qualifications without qualifying course " \
+      "and recalculate them. Set DRY_RUN=true to roll back and only export the changes"
+    task migrate: :environment do
+      dry_run = ActiveModel::Type::Boolean.new.cast(ENV.fetch("DRY_RUN", false))
+      puts Migrations::AttachExternalTrainingsToQualifications.new(dry_run:).migrate
+    end
+
+    desc "Export time-limited qualifications of unmapped kinds without qualifying course"
+    task list_unmapped_qualifications: :environment do
+      puts Migrations::AttachExternalTrainingsToQualifications.new.list_unmapped_qualifications
+    end
+
+    desc "Export qualifications whose qualifying course has too few training days"
+    task list_short_course_qualifications: :environment do
+      puts Migrations::AttachExternalTrainingsToQualifications.new.list_short_course_qualifications
+    end
+  end
 end
