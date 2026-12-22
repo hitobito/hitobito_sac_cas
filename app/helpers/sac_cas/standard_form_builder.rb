@@ -33,14 +33,14 @@ module SacCas::StandardFormBuilder
       content = input_field(attr, options)
       content += capture(&) if block_given?
       build_adult_label(attr) + build_adult_label(attr, optional: true) +
-        content_tag(:div, content, class: "labeled col-md-9 col-lg-8 col-xl-8 mw-63ch")
+        content_tag(:div, content, class: "labeled col-md-9 col-lg-8 mw-63ch")
     end
   end
 
   private
 
   def build_adult_label(attr, optional: false) # rubocop:todo Metrics/CyclomaticComplexity
-    classes = "col-md-3 col-xl-2 pb-1 col-form-label text-md-end"
+    classes = "col-md-3 col-lg-4 pb-1 col-form-label text-md-end"
     classes += " required" unless optional
     classes += " d-none" if (!optional && !object.adult?) || (optional && object.adult?)
     sac_target = optional ? "optionalLabel" : "requiredLabel"

@@ -9,8 +9,23 @@ module Wizards::Steps::Signup::Sektion
   class CornercardFields < Wizards::Step
     attribute :card_application, :boolean, default: false
     attribute :consent_given, :boolean, default: false
+    attribute :nationality, :string
 
+    validates :nationality,
+      inclusion: {in: Countries.codes, allow_blank: true},
+      presence: true,
+      if: :card_application
     validate :assert_consent_given_with_card_application
+
+    def initialize(...)
+      super
+
+      self.nationality ||= if current_user
+        current_user.country
+      else
+        Settings.addresses.imported_countries.to_a.first
+      end
+    end
 
     def ordered?
       card_application && consent_given
