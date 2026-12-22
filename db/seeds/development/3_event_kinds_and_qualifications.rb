@@ -10,7 +10,7 @@ require "active_record/fixtures"
 class EventsQualifactionsSeeder
   DUMMY_ID = 1
   REACTIVATABLE = {validity: 6, reactivateable: 4, required_training_days: 3}
-  TOURENCHEF_EDITABLE = {tourenchef_may_edit: true}
+  MANUALLY_ASSIGNABLE = {manually_assignable: true}
 
   QUALIFICATIONS = {
     "SAC Tourenleiter/in 1 Winter": REACTIVATABLE,
@@ -22,12 +22,12 @@ class EventsQualifactionsSeeder
     "SAC Tourenleiter/in Mountainbike": REACTIVATABLE,
     "SAC Tourenleiter/in Bergwandern": REACTIVATABLE,
     "Leiter/in Familienbergsteigen": REACTIVATABLE,
-    "Bergführer/in SBV": TOURENCHEF_EDITABLE,
-    "Kletterlehrer/in SBV": TOURENCHEF_EDITABLE,
-    "Wanderleiter/in": TOURENCHEF_EDITABLE,
-    "Schneeschuhleiter/in": TOURENCHEF_EDITABLE,
-    "Mountainbikeleiter/in": TOURENCHEF_EDITABLE,
-    "Diverse Leiter/in": TOURENCHEF_EDITABLE
+    "Bergführer/in SBV": MANUALLY_ASSIGNABLE,
+    "Kletterlehrer/in SBV": MANUALLY_ASSIGNABLE,
+    "Wanderleiter/in": MANUALLY_ASSIGNABLE,
+    "Schneeschuhleiter/in": MANUALLY_ASSIGNABLE,
+    "Mountainbikeleiter/in": MANUALLY_ASSIGNABLE,
+    "Diverse Leiter/in": MANUALLY_ASSIGNABLE
   }
 
   EVENT_CATEGORIES_AND_KINDS = {

@@ -16,8 +16,8 @@ describe QualificationsController do
   describe "as tourenchef" do
     context "GET new" do
       it "only renders editable qualification kinds" do
-        visible = Fabricate(:qualification_kind, tourenchef_may_edit: true)
-        invisible = Fabricate(:qualification_kind, tourenchef_may_edit: false)
+        visible = Fabricate(:qualification_kind, manually_assignable: true)
+        invisible = Fabricate(:qualification_kind, manually_assignable: false)
         get :new, params: params
         qualification_kinds = assigns(:qualification_kinds)
         expect(qualification_kinds).to include(visible)

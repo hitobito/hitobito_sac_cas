@@ -23,7 +23,7 @@ module SacCas::QualificationAbility
   end
 
   def for_tourenchef_qualification_as_tourenchef_in_layer
-    (subject.qualification_kind.nil? || subject.qualification_kind.tourenchef_may_edit?) &&
+    (subject.qualification_kind.nil? || subject.qualification_kind.manually_assignable?) &&
       as_tourenchef_in_layer
   end
 

@@ -8,11 +8,11 @@
 require "spec_helper"
 
 describe QualificationAbility do
-  let(:tourenchef_may_edit_qualification_kind) do
-    Fabricate(:qualification_kind, tourenchef_may_edit: true)
+  let(:manually_assignable_qualification_kind) do
+    Fabricate(:qualification_kind, manually_assignable: true)
   end
-  let(:tourenchef_may_not_edit_qualification_kind) do
-    Fabricate(:qualification_kind, tourenchef_may_edit: false)
+  let(:not_manually_assignable_qualification_kind) do
+    Fabricate(:qualification_kind, manually_assignable: false)
   end
 
   let(:ausserberg_funktionaere) { groups(:bluemlisalp_ortsgruppe_ausserberg_funktionaere) }
@@ -39,9 +39,9 @@ describe QualificationAbility do
   end
 
   describe "as tourenchef" do
-    context "regarding qualification_kind with tourenchef_may_edit true" do
+    context "regarding qualification_kind with manually_assignable true" do
       let(:qualification) do
-        Fabricate(:qualification, qualification_kind: tourenchef_may_edit_qualification_kind)
+        Fabricate(:qualification, qualification_kind: manually_assignable_qualification_kind)
       end
 
       context "for readable person" do
@@ -98,9 +98,9 @@ describe QualificationAbility do
       end
     end
 
-    context "regarding qualification_kind with tourenchef_may_edit false" do
+    context "regarding qualification_kind with manually_assignable false" do
       let(:qualification) do
-        Fabricate(:qualification, qualification_kind: tourenchef_may_not_edit_qualification_kind)
+        Fabricate(:qualification, qualification_kind: not_manually_assignable_qualification_kind)
       end
 
       context "for readable person" do
@@ -185,9 +185,9 @@ describe QualificationAbility do
   describe "as sektionsfunktionaere administrator" do
     let(:person) { create_funktionaer(Group::SektionsFunktionaere::Administration).person.reload }
 
-    context "regarding qualification_kind with tourenchef_may_edit true" do
+    context "regarding qualification_kind with manually_assignable true" do
       let(:qualification) do
-        Fabricate(:qualification, qualification_kind: tourenchef_may_edit_qualification_kind,
+        Fabricate(:qualification, qualification_kind: manually_assignable_qualification_kind,
           person: bluemlisalp_mitglied)
       end
 
@@ -202,10 +202,10 @@ describe QualificationAbility do
       end
     end
 
-    context "regarding qualification_kind with tourenchef_may_edit false" do
+    context "regarding qualification_kind with manually_assignable false" do
       let(:qualification) do
         Fabricate(:qualification,
-          qualification_kind: tourenchef_may_not_edit_qualification_kind,
+          qualification_kind: not_manually_assignable_qualification_kind,
           person: bluemlisalp_mitglied)
       end
 

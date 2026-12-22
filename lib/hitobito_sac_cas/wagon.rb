@@ -354,7 +354,7 @@ module HitobitoSacCas
       Person::QueryHouseholdController.prepend SacCas::Person::QueryHouseholdController
       RolesController.prepend SacCas::RolesController
 
-      QualificationKindsController.permitted_attrs += [:tourenchef_may_edit]
+      QualificationKindsController.permitted_attrs += [:manually_assignable]
       QualificationsController.prepend SacCas::QualificationsController
 
       SubscriptionsController.prepend SacCas::SubscriptionsController
