@@ -17,7 +17,7 @@ class ExternalTraining::QualifierIssueJob < BaseJob
     ExternalTraining.where(id: @external_training_ids).order(:finish_at).each do |training|
       Qualification.transaction do
         destroy_later_qualifications(training)
-        ExternalTrainings::Qualifier.new(training.person, training).issue
+        Qualifications::HistoryRecalculator.new(training.person, training).issue
       end
     end
   end

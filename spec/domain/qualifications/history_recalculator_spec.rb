@@ -1,18 +1,17 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2012-2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2012-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
 
 require "spec_helper"
 
-describe ExternalTrainings::Qualifier do
+describe Qualifications::HistoryRecalculator do
   let(:mitglied) { people(:mitglied) }
   let(:ski_leader) { qualification_kinds(:ski_leader) }
   let(:ski_course) { event_kinds(:ski_course) }
   let(:today) { Date.new(2024, 3, 26) }
-  let(:start_dates) { Qualification.order(:start_at).pluck(:start_at) }
   let(:snowboard_leader) { qualification_kinds(:snowboard_leader) }
   let(:snowboard_qualis) { mitglied.qualifications.where(qualification_kind: snowboard_leader) }
 
@@ -320,6 +319,51 @@ describe ExternalTrainings::Qualifier do
     def revoke(training)
       described_class.new(mitglied, training).revoke
     end
+  end
+
+  context "for course" do
+    before do
+      create_qualification(start_at: today - 4.years)
+      create_qualification(start_at: today - (2.years - 1.month))
+      create_qualification(start_at: today - 11.months)
+    end
+
+    let(:course) { create_course_participation(start_at: today - 2.years, qualified: false).event }
+
+    it "issues course qualification and deletes later obsolete qualifications" do
+      expect(start_dates).to eq [today - 4.years, today - (2.years - 1.month), today - 11.months]
+      expect { described_class.new(mitglied, course).issue }.to change { Qualification.count }.by(-1)
+      expect(start_dates).to eq [today - 4.years, today - 2.years]
+    end
+
+    it "keeps qualification of external training with same id and date when revoking course" do
+      described_class.new(mitglied, course).issue
+      training = Fabricate(:external_training_skip_issue_qualifications, id: course.id,
+        person: mitglied, event_kind: ski_course, start_at: today - 2.years,
+        finish_at: today - 2.years, training_days: 2)
+      expect(Qualification.order(:start_at).pluck(:start_at, :origin)).to eq [
+        [today - 4.years, nil],
+        [today - 2.years, course.to_s]
+      ]
+
+      described_class.new(mitglied, course).revoke
+      expect(Qualification.order(:start_at).pluck(:start_at, :origin)).to eq [
+        [today - 4.years, nil],
+        [today - 2.years, training.to_s]
+      ]
+    end
+
+    it "revokes course qualification and deletes later unsupported qualifications" do
+      described_class.new(mitglied, course).issue
+      expect(start_dates).to eq [today - 4.years, today - 2.years]
+      expect { described_class.new(mitglied, course).revoke }
+        .to change { Qualification.count }.by(-1)
+      expect(start_dates).to eq [today - 4.years]
+    end
+  end
+
+  def start_dates
+    Qualification.order(:start_at).pluck(:start_at)
   end
 
   def create_external_training(start_at:, finish_at: start_at, kind: nil, training_days: 2,

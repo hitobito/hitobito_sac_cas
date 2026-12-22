@@ -201,6 +201,7 @@ module HitobitoSacCas
       SearchStrategies::SqlConditionBuilder.matchers["people.birthday"] =
         SearchStrategies::SqlConditionBuilder::BirthdayMatcher
       Event::ParticipantAssigner.prepend SacCas::Event::ParticipantAssigner
+      Event::Qualifier.prepend SacCas::Event::Qualifier
       Event::Qualifier::StartAtCalculator.prepend SacCas::Event::Qualifier::StartAtCalculator
       Event::TrainingDays::CoursesLoader.prepend SacCas::Event::TrainingDays::CoursesLoader
       Events::Filter::Chain.types <<

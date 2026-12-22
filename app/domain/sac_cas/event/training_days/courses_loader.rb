@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2012-2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2012-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
 
 module SacCas::Event::TrainingDays::CoursesLoader
-  CourseRecord = Data.define(:id, :to_s, :kind, :start_date, :qualification_date, :training_days)
+  CourseRecord = Data.define(:record_type, :id, :to_s, :kind, :start_date, :qualification_date,
+    :training_days)
 
   COURSE_COLUMNS = %w[
     events.id
@@ -22,6 +23,7 @@ module SacCas::Event::TrainingDays::CoursesLoader
   def load_courses(scope)
     scope.select(COURSE_COLUMNS).map do |event|
       CourseRecord.new(
+        Event,
         event.id,
         event.to_s,
         event.kind,
@@ -35,6 +37,7 @@ module SacCas::Event::TrainingDays::CoursesLoader
   def load_external_trainings
     fetch_external_trainings.map do |training|
       CourseRecord.new(
+        ExternalTraining,
         training.id,
         training.to_s,
         training.event_kind,

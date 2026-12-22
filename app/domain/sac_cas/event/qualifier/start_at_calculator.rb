@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of hitobito and licensed under the
-#  Affero General Public License version 3 or later. See the COPYING file at the top-level directory
-#  or at https://github.com/hitobito/hitobito.
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
+#  hitobito_sac_cas and licensed under the Affero General Public License version 3
+#  or later. See the COPYING file at the top-level directory or at
+#  https://github.com/hitobito/hitobito_sac_cas.
 
 module SacCas::Event::Qualifier::StartAtCalculator
   def initialize(*)
     super
     @event = SacCas::Event::TrainingDays::CoursesLoader::CourseRecord.new(
+      @event.is_a?(ActiveRecord::Base) ? @event.class.base_class : @event.record_type,
       @event.id,
       @event.to_s,
       @event.kind,

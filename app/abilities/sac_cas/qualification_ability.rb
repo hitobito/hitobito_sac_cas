@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas
@@ -19,12 +19,17 @@ module SacCas::QualificationAbility
     on(Qualification) do
       permission(:any).may(:create, :destroy).for_tourenchef_qualification_as_tourenchef_in_layer
       permission(:layer_and_below_full).may(:create, :destroy).permission_in_top_layer
+
+      general(:create).manually_assignable_kind
     end
   end
 
   def for_tourenchef_qualification_as_tourenchef_in_layer
-    (subject.qualification_kind.nil? || subject.qualification_kind.manually_assignable?) &&
-      as_tourenchef_in_layer
+    manually_assignable_kind && as_tourenchef_in_layer
+  end
+
+  def manually_assignable_kind
+    subject.qualification_kind.nil? || subject.qualification_kind.manually_assignable?
   end
 
   def as_tourenchef_in_layer

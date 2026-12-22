@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2012-2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2012-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -15,9 +15,8 @@ describe Event::Qualifier do
 
   describe "prolonging" do
     let(:participation) { create_course_participation(start_at: today, training_days: 2) }
-    subject(:qualifier) { described_class.for(participation) }
 
-    let(:start_dates) { person.qualifications.order(:start_at).pluck(:start_at) }
+    subject(:qualifier) { described_class.for(participation) }
 
     before { create_qualification(today - 1.year) }
 
@@ -78,6 +77,34 @@ describe Event::Qualifier do
       expect { qualifier.issue }.not_to change { person.qualifications.count }
       expect(start_dates).to eq [today - 1.year]
     end
+  end
+
+  describe "recalculating later qualifications" do
+    let(:participation) { create_course_participation(start_at: today - 1.year, training_days: 2) }
+
+    subject(:qualifier) { described_class.for(participation) }
+
+    before do
+      create_qualification(today - 2.years)
+      create_qualification(today - 6.months)
+    end
+
+    it "issues qualification and deletes later unsupported qualification" do
+      expect(start_dates).to eq [today - 2.years, today - 6.months]
+      qualifier.issue
+      expect(start_dates).to eq [today - 2.years, today - 1.year]
+    end
+
+    it "revokes qualification and deletes later unsupported qualification" do
+      create_qualification(today - 1.year)
+      expect(start_dates).to eq [today - 2.years, today - 1.year, today - 6.months]
+      qualifier.revoke
+      expect(start_dates).to eq [today - 2.years]
+    end
+  end
+
+  def start_dates
+    person.qualifications.order(:start_at).pluck(:start_at)
   end
 
   def create_qualification(start_at, qualified_at = start_at)

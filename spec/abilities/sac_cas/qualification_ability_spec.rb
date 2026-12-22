@@ -132,7 +132,7 @@ describe QualificationAbility do
   end
 
   describe "with layer_and_below_full" do
-    let(:qualification_kind) { qualification_kinds(:ski_leader) }
+    let(:qualification_kind) { manually_assignable_qualification_kind }
     let(:qualification) do
       Fabricate(:qualification,
         qualification_kind: qualification_kind,
@@ -147,14 +147,22 @@ describe QualificationAbility do
         expect(ability).to be_able_to(:destroy, qualification)
       end
 
-      it "is permitted to create and destroy even with Mitgliederverwaltungs role" do
-        expect(ability).to be_able_to(:create, qualification)
-        expect(ability).to be_able_to(:destroy, qualification)
+      context "regarding qualification_kind with manually_assignable false" do
+        let(:qualification_kind) { not_manually_assignable_qualification_kind }
+
+        it "is not permitted to create" do
+          expect(ability).not_to be_able_to(:create, qualification)
+        end
+
+        it "is permitted to destroy" do
+          expect(ability).to be_able_to(:destroy, qualification)
+        end
       end
     end
 
     describe Group::SektionsFunktionaere::Administration do
       let(:person) { create_funktionaer(Group::SektionsFunktionaere::Administration).person.reload }
+      let(:qualification_kind) { not_manually_assignable_qualification_kind }
 
       it "is not permitted to create and destroy" do
         expect(ability).to_not be_able_to(:create, qualification)

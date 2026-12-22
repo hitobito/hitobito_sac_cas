@@ -32,7 +32,7 @@ describe QualificationsController do
     }
 
     it "ignores finish_at for qualification kinds with validity" do
-      qualification_kind_id = Fabricate(:qualification_kind, validity: 2).id
+      qualification_kind_id = Fabricate(:qualification_kind, validity: 2, manually_assignable: true).id
 
       expect do
         post :create,
@@ -47,7 +47,7 @@ describe QualificationsController do
     end
 
     it "allows finish_at for qualification kinds without validity" do
-      qualification_kind_id = Fabricate(:qualification_kind, validity: nil).id
+      qualification_kind_id = Fabricate(:qualification_kind, validity: nil, manually_assignable: true).id
 
       expect do
         post :create,
@@ -61,8 +61,19 @@ describe QualificationsController do
       expect(qualification.finish_at).to eq(Date.new(2024, 3, 31))
     end
 
-    it "is invalid when start_at is in the future" do
+    it "denies qualification kinds which are not manually assignable" do
       qualification_kind_id = Fabricate(:qualification_kind, validity: 2).id
+
+      expect do
+        post :create,
+          params: params.merge(qualification_params.deep_merge(qualification: {
+            qualification_kind_id: qualification_kind_id
+          }))
+      end.to raise_error(CanCan::AccessDenied)
+    end
+
+    it "is invalid when start_at is in the future" do
+      qualification_kind_id = Fabricate(:qualification_kind, validity: 2, manually_assignable: true).id
       travel_to Date.new(2024, 1, 1)
 
       expect do
