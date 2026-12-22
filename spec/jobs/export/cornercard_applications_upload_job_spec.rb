@@ -28,7 +28,7 @@ describe Export::CornercardApplicationsUploadJob do
 
   describe "#perform" do
     it "uploads xlsx and stamps uploads when pending exist" do
-      upload = person.create_cornercard_upload!
+      upload = person.create_cornercard_upload!(nationality: "CH")
 
       described_class.new.perform
 
@@ -44,7 +44,7 @@ describe Export::CornercardApplicationsUploadJob do
 
     it "does nothing when config is missing" do
       allow(Settings.cornercard).to receive(:config).and_return(nil)
-      person.create_cornercard_upload!
+      person.create_cornercard_upload!(nationality: "CH")
 
       described_class.new.perform
 
@@ -52,7 +52,7 @@ describe Export::CornercardApplicationsUploadJob do
     end
 
     it "creates a log entry with person IDs" do
-      person.create_cornercard_upload!
+      person.create_cornercard_upload!(nationality: "CH")
 
       described_class.new.perform
 
@@ -63,8 +63,38 @@ describe Export::CornercardApplicationsUploadJob do
       expect(JSON.parse(log.payload)).to include(person.id)
     end
 
+    it "keeps applications created during the upload pending" do
+      exported = person.create_cornercard_upload!(nationality: "CH")
+      late = nil
+      allow(sftp).to receive(:upload_file) do
+        late = CornercardUpload.create!(person: Fabricate(:person), nationality: "CH")
+      end
+
+      described_class.new.perform
+
+      expect(exported.reload.uploaded_at).to be_present
+      expect(late.reload.uploaded_at).to be_nil
+      expect(JSON.parse(HitobitoLogEntry.last.payload)).to eq [person.id]
+    end
+
+    it "schedules the next run" do
+      person.create_cornercard_upload!(nationality: "CH")
+
+      expect { described_class.new.perform }.to change { described_class.new.scheduled? }.to(true)
+    end
+
+    it "schedules the next run when the upload fails" do
+      person.create_cornercard_upload!(nationality: "CH")
+      allow(sftp).to receive(:upload_file).and_raise("connection failed")
+
+      expect { described_class.new.perform }.to raise_error("connection failed")
+
+      expect(described_class.new).to be_scheduled
+      expect(CornercardUpload.pending.count).to eq 1
+    end
+
     it "uses correct file path with timestamp" do
-      person.create_cornercard_upload!
+      person.create_cornercard_upload!(nationality: "CH")
 
       described_class.new.perform
 
