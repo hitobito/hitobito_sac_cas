@@ -46,7 +46,7 @@ event:
   qualifications:
     comment_required_if_not_qualified: true
   questions:
-    list_alphabetically: true
+    default_sort_alphabetically: true
 
 groups:
   membership_statistics_download_url: https://stats.portal.sac-cas.ch/download
