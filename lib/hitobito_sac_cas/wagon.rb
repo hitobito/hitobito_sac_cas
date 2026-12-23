@@ -193,6 +193,9 @@ module HitobitoSacCas
       PaperTrail::VersionAssociationChangePresenter.prepend(
         SacCas::PaperTrail::VersionAssociationChangePresenter
       )
+      PaperTrail::VersionChangesetPresenter.prepend(
+        SacCas::PaperTrail::VersionChangesetPresenter
+      )
 
       ## Domain
       People::UpdateAfterRoleChange.prepend SacCas::People::UpdateAfterRoleChange

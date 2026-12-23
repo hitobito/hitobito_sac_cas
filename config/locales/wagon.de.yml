@@ -614,6 +614,60 @@ de:
         remarks: Bemerkung
         created_at: Erstellt
         updated_at: Geändert
+      hut_info:
+        group_id: Gruppe
+        owner: Eigentümer
+        region: Alpinregion
+        regions:
+          bern: Berner Alpen
+          grisons: Bündner Alpen
+          west: Freiburger und Waadtländer Alpen
+          northeast: Glarus - St. Gallen - Appenzell
+          jura: Jura
+          ticino: Tessin
+          valais: Wallis
+          central: Zentralschweiz
+        public_description: Beschreibung öffentlich
+        lv95_x: CH1903+ / LV95 x
+        lv95_y: CH1903+ / LV95 y
+        lv03_x: CH1903 / LV03 x
+        lv03_y: CH1903 / LV03 y
+        wgs84_lat: WGS 84 Breitengrad
+        wgs84_long: WGS 84 Längengrad
+        beds_attended: Schlafplätze bewartet
+        beds_shelter: Schlafplätze unbewartet
+        tourism_key: Tourismus-ID
+        ohrs_key: OHRS-ID
+        data_management_sac: Privathütte Datenpflege durch SAC
+        insurance_discount: Rabatt für CSS-Versicherte
+        opening_attended: Bewartungszeiten
+        opening_shelter: Öffnungszeiten Schutzraum
+        hut_offerings: Hüttenangebote
+      hut_opening:
+        january: Januar
+        february: Februar
+        march: März
+        april: April
+        may: Mai
+        june: Juni
+        july: Juli
+        august: August
+        september: September
+        october: Oktober
+        november: November
+        december: Dezember
+        values:
+          "yes": Ja
+          partial: Teilweise
+          "no": Nein
+      hut_offering:
+        label: Bezeichnung
+        key: Technischer Schlüssel
+        order: Sortierschlüssel
+        parent_id: Kategorie
+        children: Werte
+        updated_at: Geändert
+        deleted_at: Gelöscht
       person:
         id: Personennummer
         advertising: Werbesendungen
@@ -850,6 +904,10 @@ de:
             training_days:
               half_or_full_number: muss eine ganze oder halbe Zahl sein
 
+        hut_info:
+          attributes:
+            hut_offerings:
+              must_be_child: müssen untergeordnete Hüttenangebote sein
         group/sektions_touren_und_kurse/tourenleiter:
           requires_active_qualification: Person muss mindestens eine aktive Qualifikation besitzen.
 
@@ -934,6 +992,15 @@ de:
       external_invoice:
         one: Rechnung
         other: Rechnungen
+      hut_info:
+        one: Hüttendaten
+        other: Hüttendaten
+      hut_opening:
+        one: Öffnungszeiten
+        other: Öffnungszeiten
+      hut_offering:
+        one: Hüttenangebot
+        other: Hüttenangebote
       sac_membership_config:
         one: Parameter für Mitgliedschaftsrechnungen
         other: Parameter für Mitgliedschaftsrechnungen
@@ -2966,6 +3033,13 @@ de:
   termination_reasons:
     destroy:
       foreign_key_error: Es gibt Personen, die diesen Austrittsgrund verwenden, löschen ist daher nicht möglich.
+
+  version:
+    association_change:
+      hut_info:
+        update: "<i>%{label}</i> wurde aktualisiert: %{changeset}"
+      hut_opening:
+        update: "<i>%{label}</i> wurde aktualisiert: %{changeset}"
 
   wizards:
     signup:
