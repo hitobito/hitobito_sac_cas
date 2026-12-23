@@ -17,15 +17,35 @@ describe Wizards::Steps::Signup::Sektion::CornercardFields do
       expect(fields).to be_valid
     end
 
-    it "is valid when both checkboxes are checked" do
+    it "is valid when both checkboxes are checked and nationality is given" do
       fields.card_application = true
       fields.consent_given = true
+      fields.nationality = "CH"
 
       expect(fields).to be_valid
     end
 
-    it "is invalid when only card_application is checked" do
+    it "is invalid without nationality when card_application is checked" do
       fields.card_application = true
+      fields.consent_given = true
+      fields.nationality = ""
+
+      expect(fields).not_to be_valid
+      expect(fields.errors.full_messages).to eq ["Nationalität muss ausgefüllt werden"]
+    end
+
+    it "is invalid with unknown nationality when card_application is checked" do
+      fields.card_application = true
+      fields.consent_given = true
+      fields.nationality = "XX"
+
+      expect(fields).not_to be_valid
+      expect(fields.errors.attribute_names).to eq [:nationality]
+    end
+
+    it "is invalid without consent when card_application is checked" do
+      fields.card_application = true
+      fields.nationality = "CH"
 
       expect(fields).not_to be_valid
       expect(fields.errors.full_messages).to eq [

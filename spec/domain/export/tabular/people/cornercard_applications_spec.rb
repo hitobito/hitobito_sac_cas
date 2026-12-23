@@ -43,7 +43,9 @@ describe Export::Tabular::People::CornercardApplications do
         :postbox,
         :zip_code,
         :town,
-        :country
+        :country,
+        :language,
+        :nationality
       ]
     end
   end
@@ -63,14 +65,16 @@ describe Export::Tabular::People::CornercardApplications do
         "Postfach",
         "PLZ",
         "Ort",
-        "Land"
+        "Land",
+        "Sprache",
+        "Nationalitaet"
       ]
     end
   end
 
   describe "#data_rows" do
     it "contains all attributes for a person" do
-      person.create_cornercard_upload!
+      person.create_cornercard_upload!(nationality: "DE")
       person.phone_numbers.create!(
         category: contact_account_categories(:phone_number_person_mobile),
         number: "+41 79 123 45 67"
@@ -92,12 +96,39 @@ describe Export::Tabular::People::CornercardApplications do
         "Postfach 23",
         "8000",
         "Zurich",
-        "CH"
+        "CH",
+        "D",
+        "DE"
       ])
     end
 
+    {de: "D", fr: "F", it: "I"}.each do |language, code|
+      it "returns #{code} for language #{language}" do
+        person.update!(language:)
+        person.create_cornercard_upload!(nationality: "DE")
+
+        expect(tabular.data_rows.first[tabular.attributes.index(:language)]).to eq code
+      end
+    end
+
+    it "returns country code of foreign country" do
+      person.update!(country: "FR", zip_code: "75001")
+      person.create_cornercard_upload!(nationality: "DE")
+
+      expect(tabular.data_rows.first[tabular.attributes.index(:country)]).to eq "FR"
+    end
+
+    [nil, ""].each do |country|
+      it "defaults to CH for country #{country.inspect}" do
+        person.update_columns(country:)
+        person.create_cornercard_upload!(nationality: "DE")
+
+        expect(tabular.data_rows.first[tabular.attributes.index(:country)]).to eq "CH"
+      end
+    end
+
     it "returns raw gender value" do
-      person.create_cornercard_upload!
+      person.create_cornercard_upload!(nationality: "DE")
 
       rows = tabular.data_rows.to_a
       gender_index = tabular.attributes.index(:gender)
@@ -105,7 +136,7 @@ describe Export::Tabular::People::CornercardApplications do
     end
 
     it "returns nil for missing mobile number" do
-      person.create_cornercard_upload!
+      person.create_cornercard_upload!(nationality: "DE")
 
       rows = tabular.data_rows.to_a
       mobile_index = tabular.attributes.index(:mobile)
@@ -114,7 +145,7 @@ describe Export::Tabular::People::CornercardApplications do
 
     it "returns nil for missing birthday" do
       person.update!(birthday: nil)
-      person.create_cornercard_upload!
+      person.create_cornercard_upload!(nationality: "DE")
 
       rows = tabular.data_rows.to_a
       birthday_index = tabular.attributes.index(:birthday)
@@ -123,7 +154,7 @@ describe Export::Tabular::People::CornercardApplications do
 
     it "returns nil for missing postbox" do
       person.update!(postbox: nil)
-      person.create_cornercard_upload!
+      person.create_cornercard_upload!(nationality: "DE")
 
       rows = tabular.data_rows.to_a
       postbox_index = tabular.attributes.index(:postbox)
@@ -131,7 +162,7 @@ describe Export::Tabular::People::CornercardApplications do
     end
 
     it "includes all pending uploads" do
-      person.create_cornercard_upload!
+      person.create_cornercard_upload!(nationality: "DE")
 
       other_person = Person.create!(
         first_name: "Anna",
@@ -139,7 +170,7 @@ describe Export::Tabular::People::CornercardApplications do
         email: "anna@example.com",
         gender: "w"
       )
-      other_person.create_cornercard_upload!
+      other_person.create_cornercard_upload!(nationality: "DE")
 
       rows = tabular.data_rows.to_a
       expect(rows.size).to eq 2

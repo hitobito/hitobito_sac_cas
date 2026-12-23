@@ -23,6 +23,7 @@ class CornercardUpload < ActiveRecord::Base
   belongs_to :person
 
   validates_by_schema
+  validates :nationality, inclusion: Countries.codes, presence: true
 
   scope :pending, -> { where(uploaded_at: nil) }
 end

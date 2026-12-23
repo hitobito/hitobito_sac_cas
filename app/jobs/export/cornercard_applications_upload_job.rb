@@ -10,12 +10,13 @@ class Export::CornercardApplicationsUploadJob < RecurringJob
 
   run_every 1.week
 
-  def perform
+  def perform_internal
     return if sftp_config.blank?
 
-    uploads = CornercardUpload.pending
-    return if uploads.empty?
+    pending_ids = CornercardUpload.pending.pluck(:id)
+    return if pending_ids.empty?
 
+    uploads = CornercardUpload.where(id: pending_ids)
     xlsx_data = Export::Tabular::People::CornercardApplications.xlsx(uploads)
     file_path = remote_file_path
     sftp.upload_file(xlsx_data, file_path)

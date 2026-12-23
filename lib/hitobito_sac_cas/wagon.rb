@@ -52,6 +52,7 @@ module HitobitoSacCas
         People::CacheMembershipYearsJob,
         People::SacMemberships::DestroyHouseholdsForInactiveMembershipsJob,
         People::EmergencyContactsCleanupJob,
+        People::CornercardUploadsCleanupJob,
         Roles::TerminateStaleNeuanmeldungenNvJob,
         Invoices::Abacus::CreateYearlyAboAlpenInvoicesJob
       ]

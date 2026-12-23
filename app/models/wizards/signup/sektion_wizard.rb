@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2012-2023, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2012-2026, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -109,7 +109,7 @@ module Wizards::Signup
       return true unless step(:cornercard_fields)&.card_application
 
       main_person = operations.first.person
-      main_person.create_cornercard_upload!
+      main_person.create_cornercard_upload!(nationality: cornercard_fields.nationality)
     end
 
     def people_attrs

@@ -22,7 +22,9 @@ module Export::Tabular::People
       :postbox,
       :zip_code,
       :town,
-      :country
+      :country,
+      :language,
+      :nationality
     ].freeze
 
     self.row_class = CornercardApplicationsRow
