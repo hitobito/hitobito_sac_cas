@@ -23,8 +23,8 @@ describe People::EmergencyContactsCleanupJob do
 
   before do
     allow(Settings.event.participations)
-      .to receive(:delete_emergency_contacts_after_months)
-      .and_return(6)
+      .to receive(:delete_emergency_contacts_after_duration)
+      .and_return("P6M")
   end
 
   def with_dates(event, **dates)
@@ -118,7 +118,7 @@ describe People::EmergencyContactsCleanupJob do
   context "without setting configured, the job" do
     before do
       allow(Settings.event.participations)
-        .to receive(:delete_emergency_contacts_after_months)
+        .to receive(:delete_emergency_contacts_after_duration)
         .and_return(nil)
     end
 
