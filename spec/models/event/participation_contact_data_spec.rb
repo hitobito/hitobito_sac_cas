@@ -13,11 +13,8 @@ describe Event::ParticipationContactData do
 
   let(:attrs) {
     {
-      first_name: "Max",
-      last_name: "Muster",
       street: "Musterplatz",
       housenumber: "23",
-      email: "max.muster@example.com",
       zip_code: "8000",
       town: "Zürich",
       country: "CH",

@@ -88,6 +88,7 @@ module SacCas::Event
       :phone_number_mobile, :phone_number_landline]
     self.mandatory_contact_attrs = [:email, :first_name, :last_name, :birthday, :street,
       :housenumber, :zip_code, :town, :country]
+    self.profile_only_contact_attrs = [:first_name, :last_name, :email]
 
     self.used_attributes += [
       :internal_comment

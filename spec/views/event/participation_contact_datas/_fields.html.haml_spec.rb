@@ -8,6 +8,7 @@ require "spec_helper"
 describe "event/participation_contact_datas/_fields.html.haml" do
   include FormatHelper
 
+  let(:person) { people(:admin) }
   let(:event) { events(:top_course) }
   let(:participation_contact_data) {
     Event::ParticipationContactData.new(event, people(:mitglied))
@@ -19,19 +20,19 @@ describe "event/participation_contact_datas/_fields.html.haml" do
 
   before do
     allow(form_builder).to receive(:fields_for).and_return([])
-    allow(view).to receive_messages(f: form_builder, entry: participation_contact_data,
-      phone_numbers: [], event: event)
+    allow(view).to receive_messages(entry: participation_contact_data, phone_numbers: [],
+      event: event)
     assign(:policy_finder, policy_finder)
   end
 
   let(:dom) {
-    render
+    render locals: {f: form_builder}
     Capybara::Node::Simple.new(@rendered)
   }
 
   context "required fields" do
     context "for mitglied" do
-      [:email, :first_name, :last_name, :zip_code, :town, :country].each do |field|
+      [:zip_code, :town, :country].each do |field|
         it "#{field} is rendered with required mark" do
           expect(dom).to have_css "label.required",
             text: participation_contact_data.class.human_attribute_name(field)
@@ -43,21 +44,32 @@ describe "event/participation_contact_datas/_fields.html.haml" do
       end
     end
 
-    context "for admin" do
+    context "for admin without stored name" do
       let(:participation_contact_data) {
-        Event::ParticipationContactData.new(event, people(:admin))
+        Event::ParticipationContactData.new(event, person)
       }
 
-      [:email, :first_name, :last_name, :birthday, :zip_code, :town, :country].each do |field|
+      before { person.update_columns(first_name: nil, last_name: nil) }
+
+      [:first_name, :last_name, :birthday].each do |field|
         it "#{field} is rendered with required mark" do
           expect(dom).to have_css "label.required",
             text: participation_contact_data.class.human_attribute_name(field)
         end
       end
+    end
+  end
 
-      it "street is rendered with required mark" do
-        expect(dom).to have_css "label.required", text: "Strasse"
+  context "profile only fields" do
+    let(:participation_contact_data) { Event::ParticipationContactData.new(event, person) }
+
+    it "renders stored values read only at the top" do
+      [:first_name, :last_name, :email].each do |field|
+        expect(dom).not_to have_field "participation_contact_data[#{field}]"
       end
+      expect(dom).to have_css "dd", text: person.first_name
+      expect(dom).to have_css "dd", text: person.email
+      expect(dom).to have_text "Diese Angaben können nicht während einer Anmeldung angepasst werden."
     end
   end
 
