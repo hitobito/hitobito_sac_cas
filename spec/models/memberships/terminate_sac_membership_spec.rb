@@ -59,6 +59,7 @@ describe Memberships::TerminateSacMembership do
       end
 
       it "rejects tomorrow" do
+        travel_to(Time.zone.local(Time.zone.today.year, 6))
         params[:terminate_on] = Time.zone.tomorrow
         expect(termination).not_to be_valid
         expect(termination).to have(1).error_on(:terminate_on)
