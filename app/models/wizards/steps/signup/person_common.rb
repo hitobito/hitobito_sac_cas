@@ -20,8 +20,6 @@ module Wizards::Steps::Signup::PersonCommon
     validate :assert_minimum_age
     validate :assert_maximum_age
 
-    attribute :id, :integer # for when dealing with persisted users
-
     attr_reader :person # for :assert_old_enough validation
 
     include I18nEnums
@@ -47,10 +45,12 @@ module Wizards::Steps::Signup::PersonCommon
 
   private
 
+  def persisted_person_id = nil
+
   def phone_number_id
-    if id
+    if persisted_person_id
       category_id = SacPhoneNumbers.category_id(Person.sti_name, PHONE_NUMBER_LABEL)
-      PhoneNumber.find_by(category_id:, contactable_id: id,
+      PhoneNumber.find_by(category_id:, contactable_id: persisted_person_id,
         contactable_type: Person.sti_name)&.id
     end
   end

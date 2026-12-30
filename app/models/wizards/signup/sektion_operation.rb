@@ -9,8 +9,9 @@ module Wizards::Signup
   class SektionOperation
     include ActiveModel::Model
 
-    def initialize(group:, person_attrs:, newsletter:)
+    def initialize(group:, person_attrs:, newsletter:, existing_person: nil)
       @group = group
+      @existing_person = existing_person
       person_attrs[:gender] = nil if person_attrs[:gender] == I18nEnums::NIL_KEY
       @person_attrs = person_attrs
       @newsletter = newsletter
@@ -49,7 +50,7 @@ module Wizards::Signup
 
     private
 
-    attr_reader :group, :person_attrs, :newsletter
+    attr_reader :group, :person_attrs, :newsletter, :existing_person
 
     def validate(model)
       model.valid?.tap do
@@ -68,7 +69,7 @@ module Wizards::Signup
     end
 
     def build_or_find_person
-      new_record? ? Person.new(language: I18n.locale) : Person.find(person_attrs[:id])
+      existing_person || Person.new(language: I18n.locale)
     end
 
     def role
@@ -124,7 +125,7 @@ module Wizards::Signup
       @mailing_list ||= MailingList.find_by(id: Group.root.sac_newsletter_mailing_list_id)
     end
 
-    def new_record? = person_attrs[:id].blank?
+    def new_record? = existing_person.nil?
 
     def no_approval_needed?
       role.group.layer_group.decorate.membership_admission_through_gs?

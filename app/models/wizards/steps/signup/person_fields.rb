@@ -34,7 +34,6 @@ class Wizards::Steps::Signup::PersonFields < Wizards::Step
     super
 
     if current_user
-      self.id = current_user.id
       self.gender ||= current_user.gender.presence || I18nEnums::NIL_KEY
       self.first_name ||= current_user.first_name
       self.last_name ||= current_user.last_name
@@ -56,6 +55,8 @@ class Wizards::Steps::Signup::PersonFields < Wizards::Step
   # rubocop:enable Metrics/MethodLength
 
   private
+
+  def persisted_person_id = current_user&.id
 
   def assert_is_valid_swiss_post_code
     if zip_code.present? && Countries.swiss?(country) && !zip_code.to_s.match(/\A\d{4}\z/)

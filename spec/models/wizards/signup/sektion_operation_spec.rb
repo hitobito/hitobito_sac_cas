@@ -196,10 +196,11 @@ describe Wizards::Signup::SektionOperation do
     context "persisted person" do
       let(:person) { people(:abonnent) }
 
-      before do
-        person_attrs[:id] = person.id
-        person_attrs[:last_name] = "Leseratte"
+      subject(:operation) do
+        described_class.new(person_attrs:, group:, newsletter:, existing_person: person)
       end
+
+      before { person_attrs[:last_name] = "Leseratte" }
 
       it "creates role and updates attributes" do
         expect { operation.save! }
