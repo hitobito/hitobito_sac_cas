@@ -127,7 +127,6 @@ describe Wizards::Steps::Signup::PersonFields do
 
     it "reads attributes from current_user" do
       person.attributes = {postbox: 1234, address_care_of: "tbd", country: "US"}
-      expect(form.id).to eq person.id
       expect(form.gender).to eq "w"
       expect(form.first_name).to eq "Magazina"
       expect(form.last_name).to eq "Leseratte"

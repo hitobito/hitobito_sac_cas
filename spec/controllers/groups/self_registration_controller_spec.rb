@@ -58,6 +58,33 @@ describe Groups::SelfRegistrationController do
         "Du erhältst in Kürze eine E-Mail mit der Anleitung, " \
         "wie Du Deinen Account freischalten kannst."
       end
+
+      context "with the id of an existing person" do
+        let(:victim) { people(:abonnent) }
+
+        it "rejects it for the main person" do
+          required_params[:wizards_signup_sektion_wizard][:person_fields][:id] = victim.id
+
+          expect { post :create, params: required_params.merge(step: 5) }
+            .to raise_error(ActiveModel::UnknownAttributeError)
+            .and not_change { victim.reload.attributes }
+          expect(victim.roles.where(group:)).not_to exist
+        end
+
+        it "rejects it for a family member" do
+          required_params[:wizards_signup_sektion_wizard][:family_fields] = {
+            members_attributes: {
+              "0" => {id: victim.id, gender: "m", first_name: "Maxi", last_name: "Muster",
+                      birthday: 12.years.ago.beginning_of_year.to_date.to_s}
+            }
+          }
+
+          expect { post :create, params: required_params.merge(step: 5) }
+            .to raise_error(ActiveModel::UnknownAttributeError)
+            .and not_change { victim.reload.attributes }
+          expect(victim.roles.where(group:)).not_to exist
+        end
+      end
     end
 
     context "when logged in" do

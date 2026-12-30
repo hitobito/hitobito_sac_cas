@@ -78,9 +78,14 @@ module Wizards::Signup
     end
 
     def operations
-      @operations ||= people_attrs.map do |person_attrs|
-        SektionOperation.new(person_attrs:, group:, newsletter:)
-      end
+      @operations ||= [
+        build_operation(main_person_attrs, existing_person: Person.find_by(id: current_user&.id)),
+        *member_people_attrs.map { |person_attrs| build_operation(person_attrs) }
+      ]
+    end
+
+    def build_operation(person_attrs, existing_person: nil)
+      SektionOperation.new(person_attrs:, group:, newsletter:, existing_person:)
     end
 
     def operations_valid?
@@ -112,12 +117,13 @@ module Wizards::Signup
       main_person.create_cornercard_upload!
     end
 
-    def people_attrs
-      main_person_attrs = main_person_attributes.merge(common_person_attrs)
+    def main_person_attrs
+      @main_person_attrs ||= main_person_attributes.merge(common_person_attrs)
+    end
+
+    def member_people_attrs
       merge_attrs = main_person_attrs.slice(*ADDRESS_KEYS, *common_person_attrs.keys)
-      members.map { |member|
-        member.person_attributes.merge(merge_attrs)
-      }.unshift(main_person_attrs)
+      members.map { |member| member.person_attributes.merge(merge_attrs) }
     end
 
     def main_person_attributes
