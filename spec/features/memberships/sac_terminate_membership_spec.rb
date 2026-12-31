@@ -208,6 +208,8 @@ describe "terminate sac membership", js: true do
     let(:additional_section) { groups(:matterhorn) }
     let(:familymember) { people(:familienmitglied2) }
 
+    before { travel_to(Time.zone.now.change(month: 6)) }
+
     it "can execute wizard" do
       visit history_group_person_path(group_id: group.id, id: person.id)
       within("#role_#{role.id}") do

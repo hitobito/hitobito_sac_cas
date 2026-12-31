@@ -19,6 +19,8 @@ describe Memberships::TerminateSacMembership do
 
   subject(:termination) { described_class.new(role, **params) }
 
+  before { travel_to(Time.zone.now.change(month: 6)) }
+
   describe "exceptions" do
     it "raises when role is not a mitglied role" do
       expect do
