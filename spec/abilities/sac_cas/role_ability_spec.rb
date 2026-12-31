@@ -140,6 +140,8 @@ describe RoleAbility do
         let(:person) { people(:familienmitglied2) }
         let(:role_stammsektion) { person.sac_membership.stammsektion_role }
 
+        before { travel_to(Time.zone.now.change(month: 6)) }
+
         it "cannot terminate on same day" do
           person.household.remove(person).save!
           expect(ability).not_to be_able_to(:terminate, role_stammsektion)
@@ -208,6 +210,8 @@ describe RoleAbility do
         subject(:ability) { Ability.new(people(:admin)) }
 
         let(:role_stammsektion) { person.sac_membership.stammsektion_role }
+
+        before { travel_to(Time.zone.now.change(month: 6)) }
 
         it "cannot terminate on same day" do
           person.household.remove(person).save!

@@ -384,7 +384,7 @@ describe Memberships::TerminateSacMembershipsController do
 
       def household_key_count = Person.where(household_key: "4242").count
 
-      context "now" do
+      context "terminate on now" do
         it "ends multiple roles, dissolves household and redirects" do
           expect do
             request(terminate_on: :now)
@@ -432,7 +432,9 @@ describe Memberships::TerminateSacMembershipsController do
         end
       end
 
-      context "end of year" do
+      context "terminate on end of year" do
+        before { travel_to(Time.zone.now.change(month: 6)) }
+
         it "terminates multiple roles, keeps household and redirects" do
           expect do
             request

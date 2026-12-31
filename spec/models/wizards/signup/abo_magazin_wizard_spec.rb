@@ -75,6 +75,7 @@ describe Wizards::Signup::AboMagazinWizard do
       end
 
       it "is valid if birthday is later this year" do
+        travel_to(Time.zone.now.change(month: 6))
         required_attrs[:person_fields][:birthday] = 1.day.from_now.to_date
         expect(wizard).to be_valid
       end

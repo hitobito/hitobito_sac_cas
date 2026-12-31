@@ -176,6 +176,7 @@ describe Household do
       let(:family) { Household.new(people(:familienmitglied)) }
 
       before do
+        travel_to(Time.zone.now.change(month: 6))
         Roles::Termination.new(role: roles(:familienmitglied_kind),
           terminate_on: Time.zone.today.end_of_year).call
       end

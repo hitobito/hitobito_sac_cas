@@ -435,6 +435,8 @@ describe Memberships::UndoTermination, versioning: true do
       end
 
       it "is valid if current household keys are same as restored" do
+        travel_to(Time.zone.now.change(month: 6))
+
         expect do
           # future termination keeps the household intact
           terminate(role, terminate_on: Date.current.end_of_year)
