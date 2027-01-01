@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2024, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2024-2027, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas
@@ -106,7 +106,7 @@ describe ExternalTrainingsController do
     context "existing qualification" do
       let!(:quali) do
         Fabricate(:qualification, qualification_kind: ski_leader, person: person,
-          start_at: 3.years.ago, qualified_at: 3.years.ago)
+          start_at: start_at - 1.year, qualified_at: start_at - 1.year)
       end
 
       it "prolongs qualification if criteria matches" do

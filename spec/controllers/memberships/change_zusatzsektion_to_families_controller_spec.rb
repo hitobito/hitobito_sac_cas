@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2025, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2025-2027, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas.
@@ -17,6 +17,7 @@ describe Memberships::ChangeZusatzsektionToFamiliesController do
   let(:household) { person.household }
 
   before do
+    travel_to(Time.zone.now.change(month: 6))
     household.set_family_main_person!
   end
 

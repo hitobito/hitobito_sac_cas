@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-#  Copyright (c) 2025, Schweizer Alpen-Club. This file is part of
+#  Copyright (c) 2025-2027, Schweizer Alpen-Club. This file is part of
 #  hitobito_sac_cas and licensed under the Affero General Public License version 3
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_sac_cas
@@ -14,6 +14,8 @@ describe Export::Xlsx::MitgliederStatistics::SectionActive do
   let(:section) { described_class.new(range, group) }
 
   before do
+    people(:familienmitglied_kind).update_columns(birthday: Date.new(2015, 1, 1))
+
     # household with child turning 18 in 2022
     main = child1 = child2 = household = nil
     travel_to(Time.zone.local(2017, 6, 13)) do
