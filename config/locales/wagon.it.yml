@@ -140,6 +140,7 @@ it:
       wizards/steps/signup/sektion/cornercard_fields:
         card_application: Richiedere la Cornèrcard
         consent_given: Informativa sulla privacy e Condizioni generali di contratto
+        nationality: Nationalität
       wizards/steps/signup/sektion/summary_fields:
         sektion_statuten: Statuto della sezione
         adult_consent: Dichiarazione di consenso del tutore legale
@@ -2229,6 +2230,8 @@ it:
       zip_code: Codice postale
       town: Luogo
       country: Paese
+      language: Sprache
+      nationality: Nationalitaet
 
   export/tabular/people/jubilare:
     sheet_name: "Membri per %{reference_date}"
