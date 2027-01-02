@@ -1,0 +1,41 @@
+# frozen_string_literal: true
+
+#  Copyright (c) 2026, Schweizer Alpen-Club. This file is part of
+#  hitobito_sac_cas and licensed under the Affero General Public License version 3
+#  or later. See the COPYING file at the top-level directory or at
+#  https://github.com/hitobito/hitobito_sac_cas
+
+gastronomy:
+  hut_offering_id: <%= ActiveRecord::FixtureSet.identify(:gastronomy) %>
+  locale: de
+  label: Gastronomie
+  created_at: <%= Time.zone.now %>
+  updated_at: <%= Time.zone.now %>
+
+drinks:
+  hut_offering_id: <%= ActiveRecord::FixtureSet.identify(:drinks) %>
+  locale: de
+  label: Getränke
+  created_at: <%= Time.zone.now %>
+  updated_at: <%= Time.zone.now %>
+
+half_board:
+  hut_offering_id: <%= ActiveRecord::FixtureSet.identify(:half_board) %>
+  locale: de
+  label: Halbpension
+  created_at: <%= Time.zone.now %>
+  updated_at: <%= Time.zone.now %>
+
+payment:
+  hut_offering_id: <%= ActiveRecord::FixtureSet.identify(:payment) %>
+  locale: de
+  label: Bezahlungsmöglichkeiten
+  created_at: <%= Time.zone.now %>
+  updated_at: <%= Time.zone.now %>
+
+twint:
+  hut_offering_id: <%= ActiveRecord::FixtureSet.identify(:twint) %>
+  locale: de
+  label: Twint
+  created_at: <%= Time.zone.now %>
+  updated_at: <%= Time.zone.now %>
