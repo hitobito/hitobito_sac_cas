@@ -140,6 +140,7 @@ fr:
       wizards/steps/signup/sektion/cornercard_fields:
         card_application: Demander une carte Cornèrcard
         consent_given: Confidentialité et conditions générales
+        nationality: Nationalität
       wizards/steps/signup/sektion/summary_fields:
         sektion_statuten: Statuts de la section
         adult_consent: Consentement du responsable légal
@@ -2231,6 +2232,8 @@ fr:
       zip_code: code postal
       town: Lieu
       country: Pays
+      language: Sprache
+      nationality: Nationalitaet
 
   export/tabular/people/jubilare:
     sheet_name: "Membres par %{reference_date}"
